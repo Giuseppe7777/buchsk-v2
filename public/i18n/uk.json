@@ -61,7 +61,8 @@
   },
   "navbar": {
     "logout": "Вийти",
-    "dashboard": "Мій кабінет"
+    "dashboard": "Мій кабінет",
+    "admin": "Адмін панель"
   },
   "dashboard": {
     "welcome": "Раді вітати тебе, {{firstName}} {{lastName}}, у твоєму кабінеті!",
@@ -72,5 +73,17 @@
     "yes": "Так",
     "no": "Ні",
     "roles": "Ролі"
+  },
+  "admin": {
+    "users": {
+      "title": "Користувачі"
+    },
+    "menu": {
+      "users": "Користувачі",
+      "messages": "Повідомлення",
+      "invoices": "Рахунки",
+      "reports": "Звіти",
+      "documents": "Документи"
+    }
   }
 }

@@ -65,4 +65,9 @@ export class Navbar {
     const lang = this.router.url.split('/')[1] || 'sk';
     this.router.navigate([`/${lang}/auth/login`]);
   }
+
+  hasRole(role: string): boolean {
+    return this.auth.hasRole(role);
+  }
+
 }

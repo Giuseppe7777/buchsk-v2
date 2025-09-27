@@ -57,12 +57,16 @@ src/app/app.html
 src/app/app.routes.ts
 src/app/app.spec.ts
 src/app/app.ts
+src/app/core/guards/auth.guard.ts
+src/app/core/interceptors/jwt.interceptor.ts
 src/app/core/services/api.service.ts
 src/app/core/services/auth.service.ts
 src/app/core/services/config.service.ts
 src/app/core/services/language-route.service.ts
 src/app/core/services/startup-redirect.service.ts
 src/app/core/services/translation.service.ts
+src/app/pages/admin-users/admin-users.component.html
+src/app/pages/admin-users/admin-users.component.ts
 src/app/pages/auth/auth.routes.ts
 src/app/pages/auth/login/login.component.html
 src/app/pages/auth/login/login.component.ts
@@ -87,6 +91,63 @@ tsconfig.spec.json
 
 <files>
 This section contains the contents of the repository's files.
+
+<file path="src/app/pages/admin-users/admin-users.component.html">
+<div class="container mt-5">
+  <h2 class="mb-4">{{ 'admin.users.title' | translate }}</h2>
+
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>{{ 'register.firstName' | translate }}</th>
+        <th>{{ 'register.lastName' | translate }}</th>
+        <th>{{ 'register.phone' | translate }}</th>
+        <th>Status</th>
+        <th>Verified</th>
+        <th>Roles</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (u of users; track u.id) {
+        <tr>
+          <td>{{ u.id }}</td>
+          <td>{{ u.firstName }}</td>
+          <td>{{ u.lastName }}</td>
+          <td>{{ u.phone }}</td>
+          <td>{{ u.status }}</td>
+          <td>{{ u.isVerified }}</td>
+          <td>{{ u.roles.join(', ') }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+</file>
+
+<file path="src/app/pages/admin-users/admin-users.component.ts">
+import { Component, OnInit, inject } from '@angular/core';
+import { ApiService } from '../../core/services/api.service';
+import { TranslatePipe } from '@ngx-translate/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-admin-users',
+  standalone: true,
+  imports: [CommonModule, TranslatePipe],
+  templateUrl: './admin-users.component.html',
+  styleUrl: './admin-users.component.css'
+})
+export class AdminUsersComponent implements OnInit {
+  private api = inject(ApiService);
+
+  users: any[] = [];
+
+  ngOnInit(): void {
+    // TODO: підтягнути користувачів із бекенду
+  }
+}
+</file>
 
 <file path=".editorconfig">
 # Editor configuration, see https://editorconfig.org
@@ -245,6 +306,59 @@ describe('App', () => {
 });
 </file>
 
+<file path="src/app/core/guards/auth.guard.ts">
+import { CanActivateFn, Router } from '@angular/router';
+import { inject } from '@angular/core';
+import { AuthService } from '../services/auth.service';
+
+export const authGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  if (auth.isLoggedIn()) return true;
+
+  const lang = router.url.split('/')[1] || 'sk';
+  router.navigate([`/${lang}/auth/login`]);
+  return false;
+};
+</file>
+
+<file path="src/app/core/interceptors/jwt.interceptor.ts">
+import { inject } from '@angular/core';
+import { HttpInterceptorFn, HttpRequest, HttpHandlerFn, HttpErrorResponse } from '@angular/common/http';
+import { AuthService } from '../services/auth.service';
+import { Router } from '@angular/router';
+import { catchError } from 'rxjs/operators';
+import { throwError } from 'rxjs';
+
+export const jwtInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, next: HttpHandlerFn) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  const token = auth.getToken();
+  let modified = req;
+
+  if (token) {
+    modified = req.clone({
+      setHeaders: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+  }
+
+  return next(modified).pipe(
+    catchError((err: unknown) => {
+      if (err instanceof HttpErrorResponse && err.status === 401) {
+        auth.logout();
+        const lang = router.url.split('/')[1] || 'sk';
+        router.navigate([`/${lang}/auth/login`]);
+      }
+      return throwError(() => err);
+    })
+  );
+};
+</file>
+
 <file path="src/app/core/services/api.service.ts">
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -280,41 +394,6 @@ export class ApiService {
   // DELETE
   delete<T>(path: string): Observable<T> {
     return this.http.delete<T>(this.url(path));
-  }
-}
-</file>
-
-<file path="src/app/core/services/auth.service.ts">
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { ApiService } from './api.service';
-
-@Injectable({
-  providedIn: 'root'
-})
-export class AuthService {
-  private base = '/auth';
-
-  constructor(private api: ApiService) {}
-
-  // Реєстрація
-  register(user: { phone: string; password: string; firstName: string; lastName: string }): Observable<any> {
-    return this.api.post(`${this.base}/register`, user);
-  }
-
-  // Відправка OTP
-  sendOtp(phone: string): Observable<any> {
-    return this.api.post(`${this.base}/send-otp`, { phone });
-  }
-
-  // Перевірка OTP
-  verifyOtp(data: { phone: string; code: string }): Observable<any> {
-    return this.api.post(`${this.base}/verify-otp`, data);
-  }
-
-  // Логін
-  login(data: { phone: string; password: string }): Observable<any> {
-    return this.api.post(`${this.base}/login`, data);
   }
 }
 </file>
@@ -443,32 +522,6 @@ export const AUTH_ROUTES: Routes = [
 ];
 </file>
 
-<file path="src/app/pages/dashboard/dashboard.component.html">
-<div class="container mt-5">
-  <div class="text-center p-5 bg-light rounded shadow">
-    <h1 class="fw-bold text-success">
-      Раді вітати тебе, {{ firstName }} {{ lastName }}, у твоєму кабінеті!
-    </h1>
-  </div>
-</div>
-</file>
-
-<file path="src/app/pages/dashboard/dashboard.component.ts">
-import { Component } from '@angular/core';
-
-@Component({
-  selector: 'app-dashboard',
-  standalone: true,
-  imports: [],
-  templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.css'
-})
-export class DashboardComponent {
-  firstName = 'Yosyp';   // TODO: пізніше підтягнемо з бекенду
-  lastName = 'Malanka';
-}
-</file>
-
 <file path="src/app/shared/components/footer/footer.component.html">
 <p>footer works!</p>
 </file>
@@ -484,123 +537,6 @@ import { Component } from '@angular/core';
 })
 export class Footer {
 
-}
-</file>
-
-<file path="src/app/shared/components/navbar/navbar.component.html">
-<div class="container mt-5">
-  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
-    <!-- Logo + Badge -->
-    <div class="d-flex align-items-center gap-3">
-      <h4>
-        <a
-          class="text-decoration-none fw-bold text-primary m-0"
-          [routerLink]="['/', currentLanguage]">
-          {{ 'app.brand' | translate }}
-        </a>
-      </h4>
-      <span class="badge rounded-pill bg-success">{{ 'app.badge' | translate }}</span>
-    </div>
-  
-    <!-- Language Switcher + Auth Buttons -->
-    <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mt-md-0">
-      <div class="btn-group lang-switcher me-2" role="group">
-  
-        <div class="dropdown">
-          <button 
-            class="btn btn-outline-primary btn-sm dropdown-toggle" 
-            type="button" 
-            id="langDropdown" 
-            data-bs-toggle="dropdown" 
-            aria-expanded="false">
-            {{ currentLanguage.toUpperCase() }}
-          </button>
-  
-          <ul class="dropdown-menu dropdown-langs" aria-labelledby="langDropdown">
-            @for (lang of langs; track lang) {
-              <li>
-                <button 
-                  class="dropdown-item" 
-                  [class.active]="isActive(lang)"
-                  (click)="switchLanguage(lang)">
-                  {{ lang.toUpperCase() }}
-                </button>
-              </li>
-            }
-          </ul>
-        </div>
-        
-      </div>
-      <button 
-        class="btn btn-success btn-sm"
-        [routerLink]="['/', currentLanguage, 'auth', 'register']">
-        {{ 'actions.register' | translate }}
-      </button>
-      <button class="btn btn-outline-secondary btn-sm"
-        [routerLink]="['/', currentLanguage, 'auth', 'login']">
-        {{ 'actions.login' | translate }}
-    </button>
-    </div>
-  </div>
-</div>
-</file>
-
-<file path="src/app/shared/components/navbar/navbar.component.ts">
-import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
-import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
-import { TranslationService } from '../../../core/services/translation.service';
-
-@Component({
-  selector: 'app-navbar',
-  standalone: true,
-  imports: [RouterLink, TranslatePipe],
-  templateUrl: './navbar.component.html',
-  styleUrls: ['./navbar.component.css']
-})
-export class Navbar {
-  private i18n = inject(TranslationService);
-  private router = inject(Router);
-
-  get currentLanguage(): string {
-    return this.i18n.currentLanguage;
-  }
-
-  get langs(): string[] {
-    return this.i18n.availableLanguages;
-  }
-
-  isActive(lang: string): boolean {
-    return this.i18n.currentLanguage === lang;
-  }
-
-  switchLanguage(lang: string): void {
-    if (lang === this.i18n.currentLanguage) return;
-
-    // 1) змінюємо мову в ngx-translate + localStorage
-    this.i18n.setLanguage(lang);
-
-    // 2) будуємо новий шлях, замінивши тільки перший сегмент (:lang)
-    const tree = this.router.parseUrl(this.router.url);
-    const primary = tree.root.children['primary'];
-    const segments = primary?.segments.map(s => s.path) ?? [];
-
-    if (segments.length === 0) {
-      // на всяк випадок, якщо ми без сегментів — просто /:lang
-      this.router.navigate(['/', lang], {
-        queryParamsHandling: 'preserve',
-        preserveFragment: true
-      });
-      return;
-    }
-
-    segments[0] = lang; // заміна поточної мови на обрану
-    this.router.navigate(['/', ...segments], {
-      queryParamsHandling: 'preserve',
-      preserveFragment: true
-    });
-  }
 }
 </file>
 
@@ -722,264 +658,74 @@ bootstrapApplication(App, appConfig)
 }
 </file>
 
-<file path="public/i18n/de.json">
-{
-  "app": {
-    "brand": "Ihr Virtueller Buchhalter",
-    "badge": "So einfach wie 1–2–3"
-  },
-  "lang": {
-    "sk": "SK",
-    "en": "EN",
-    "ua": "UA",
-    "de": "DE"
-  },
-  "actions": {
-    "register": "Registrieren",
-    "login": "Anmelden"
-  },
-  "hero": {
-    "title": "Buchhaltung für jeden Unternehmer",
-    "subtitle": "Schnell. Online. Sorgenfrei."
-  },
-  "about": {
-    "title": "Über unseren Service",
-    "p1": "Vergessen Sie komplizierte Tabellen und endlosen Papierkram.",
-    "p2": "Mit unserem Online-System ist Buchhaltung einfach.",
-    "p3": "Alles an einem Ort, 24/7 verfügbar.",
-    "p4": "Ihre Daten sind bei uns sicher."
-  },
-  "features": {
-    "title": "Warum uns wählen?",
-    "f1": "Einfache und intuitive Benutzeroberfläche",
-    "f2": "Automatisierte Steuerberechnung",
-    "f3": "Sichere Datenspeicherung",
-    "f4": "Schneller Support",
-    "f5": "Angepasst für die Slowakei und Tschechien"
-  },
-  "footer": {
-    "secure": "Ihre Daten sind geschützt",
-    "rights": "Alle Rechte vorbehalten"
-  },
-  "register": {
-    "title": "Registrierung",
-    "firstName": "Vorname",
-    "lastName": "Nachname",
-    "phone": "Telefon",
-    "password": "Passwort",
-    "submit": "Registrieren",
-    "otpTitle": "Registrierungsbestätigung",
-    "otpInstruction": "Zur Bestätigung der Registrierung geben Sie bitte den Code ein, der an Ihr Telefon gesendet wurde.",
-    "otpPlaceholder": "Code eingeben",
-    "cancel": "Abbrechen",
-    "confirm": "Bestätigen",
-    "error": "Fehler bei der Registrierung",
-    "success": "Ihre Nummer wurde bestätigt! Ihr Konto wurde erstellt.",
-    "invalidCode": "Ungültiger Bestätigungscode!"
-  },
-  "login": {
-    "title": "Anmelden",
-    "phone": "Telefon",
-    "password": "Passwort",
-    "submit": "Anmelden",
-    "error": "Ungültige Telefonnummer oder Passwort!"
-  }
-}
-</file>
+<file path="src/app/core/services/auth.service.ts">
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
+import { ApiService } from './api.service';
 
-<file path="public/i18n/en.json">
-{
-  "app": {
-    "brand": "Your Virtual Accountant",
-    "badge": "As easy as 1–2–3"
-  },
-  "lang": {
-    "sk": "SK",
-    "en": "EN",
-    "ua": "UA",
-    "de": "DE"
-  },
-  "actions": {
-    "register": "Register",
-    "login": "Log in"
-  },
-  "hero": {
-    "title": "Accounting for every entrepreneur",
-    "subtitle": "Fast. Online. Hassle-free."
-  },
-  "about": {
-    "title": "About our service",
-    "p1": "Forget about complex spreadsheets and endless paperwork.",
-    "p2": "With our online system, accounting is simple.",
-    "p3": "Everything in one place, available 24/7.",
-    "p4": "Your data is safe with us."
-  },
-  "features": {
-    "title": "Why choose us?",
-    "f1": "Simple and intuitive interface",
-    "f2": "Automated tax calculations",
-    "f3": "Secure data storage",
-    "f4": "Fast support",
-    "f5": "Tailored for Slovakia and Czechia"
-  },
-  "footer": {
-    "secure": "Your data is secure",
-    "rights": "All rights reserved"
-  },
-  "register": {
-    "title": "Register",
-    "firstName": "First name",
-    "lastName": "Last name",
-    "phone": "Phone",
-    "password": "Password",
-    "submit": "Sign up",
-    "otpTitle": "Registration confirmation",
-    "otpInstruction": "To confirm your registration, please enter the code sent to your phone.",
-    "otpPlaceholder": "Enter code",
-    "cancel": "Cancel",
-    "confirm": "Confirm",
-    "error": "Registration error",
-    "success": "Your number has been verified! Your account has been created.",
-    "invalidCode": "Invalid confirmation code!"
-  },
-  "login": {
-    "title": "Log in",
-    "phone": "Phone",
-    "password": "Password",
-    "submit": "Log in",
-    "error": "Invalid phone or password!"
-  }
-}
-</file>
+@Injectable({
+  providedIn: 'root'
+})
+export class AuthService {
+  private base = '/auth';
+  private storageKey = 'jwt';
 
-<file path="public/i18n/sk.json">
-{
-  "app": {
-    "brand": "Váš Virtuálny Účtovník",
-    "badge": "Jednoduché ako 1–2–3"
-  },
-  "lang": {
-    "sk": "SK",
-    "en": "EN",
-    "ua": "UA",
-    "de": "DE"
-  },
-  "actions": {
-    "register": "Registrácia",
-    "login": "Prihlásenie"
-  },
-  "hero": {
-    "title": "Účtovníctvo pre každého podnikateľa",
-    "subtitle": "Rýchlo. Online. Bez starostí."
-  },
-  "about": {
-    "title": "O našej službe",
-    "p1": "Zabudnite na zložité tabuľky a nekonečné papiere.",
-    "p2": "S naším online systémom spravujete účtovníctvo jednoducho.",
-    "p3": "Všetko máte na jednom mieste, dostupné 24/7.",
-    "p4": "Vaše dáta sú u nás v bezpečí."
-  },
-  "features": {
-    "title": "Prečo si vybrať nás?",
-    "f1": "Jednoduché a intuitívne rozhranie",
-    "f2": "Automatizované daňové výpočty",
-    "f3": "Bezpečné uloženie dát",
-    "f4": "Rýchla podpora",
-    "f5": "Prispôsobené pre Slovensko a Česko"
-  },
-  "footer": {
-    "secure": "Vaše údaje sú zabezpečené",
-    "rights": "Všetky práva vyhradené"
-  },
-  "register": {
-    "title": "Registrácia",
-    "firstName": "Meno",
-    "lastName": "Priezvisko",
-    "phone": "Telefón",
-    "password": "Heslo",
-    "submit": "Zaregistrovať sa",
-    "otpTitle": "Potvrdenie registrácie",
-    "otpInstruction": "Na potvrdenie registrácie zadajte kód, ktorý vám bol zaslaný na telefón.",
-    "otpPlaceholder": "Zadajte kód",
-    "cancel": "Zrušiť",
-    "confirm": "Potvrdiť",
-    "error": "Chyba pri registrácii",
-    "success": "Vaše číslo bolo potvrdené! Váš účet bol vytvorený.",
-    "invalidCode": "Nesprávny potvrdzovací kód!"
-  },
-  "login": {
-    "title": "Prihlásenie",
-    "phone": "Telefón",
-    "password": "Heslo",
-    "submit": "Prihlásiť sa",
-    "error": "Nesprávny telefón alebo heslo!"
-  }
-}
-</file>
+  constructor(private api: ApiService) {}
 
-<file path="public/i18n/uk.json">
-{
-  "app": {
-    "brand": "Ваш Віртуальний Бухгалтер",
-    "badge": "Просто як 1–2–3"
-  },
-  "lang": {
-    "sk": "SK",
-    "en": "EN",
-    "ua": "UA",
-    "de": "DE"
-  },
-  "actions": {
-    "register": "Реєстрація",
-    "login": "Вхід"
-  },
-  "hero": {
-    "title": "Бухгалтерія для кожного підприємця",
-    "subtitle": "Швидко. Онлайн. Без клопоту."
-  },
-  "about": {
-    "title": "Про наш сервіс",
-    "p1": "Забудьте про складні таблиці й нескінченні папери.",
-    "p2": "З нашою онлайн-системою бухгалтерія — це просто.",
-    "p3": "Усе в одному місці, доступне 24/7.",
-    "p4": "Ваші дані в безпеці."
-  },
-  "features": {
-    "title": "Чому обирають нас?",
-    "f1": "Простий та інтуїтивний інтерфейс",
-    "f2": "Автоматичний розрахунок податків",
-    "f3": "Безпечне збереження даних",
-    "f4": "Швидка підтримка",
-    "f5": "Адаптовано для Словаччини та Чехії"
-  },
-  "footer": {
-    "secure": "Ваші дані захищені",
-    "rights": "Всі права захищено"
-  },
-  "register": {
-    "title": "Реєстрація",
-    "firstName": "Ім’я",
-    "lastName": "Прізвище",
-    "phone": "Телефон",
-    "password": "Пароль",
-    "submit": "Зареєструватися",
-    "otpTitle": "Підтвердження реєстрації",
-    "otpInstruction": "Для підтвердження реєстрації введіть код, який надійшов на ваш телефон.",
-    "otpPlaceholder": "Введіть код",
-    "cancel": "Скасувати",
-    "confirm": "Підтвердити",
-    "error": "Помилка реєстрації",
-    "success": "Ваш номер підтверджено! Ваш акаунт створено.",
-    "invalidCode": "Невірний код підтвердження!"
-  },
-  "login": {
-    "title": "Вхід",
-    "phone": "Телефон",
-    "password": "Пароль",
-    "submit": "Увійти",
-    "error": "Невірний телефон або пароль!"
+  // Register
+  register(user: { phone: string; password: string; firstName: string; lastName: string }): Observable<any> {
+    return this.api.post(`${this.base}/register`, user);
   }
 
+  // Send OTP
+  sendOtp(phone: string): Observable<any> {
+    return this.api.post(`${this.base}/send-otp`, { phone });
+  }
+
+  // Verify OTP
+  verifyOtp(data: { phone: string; code: string }): Observable<any> {
+    return this.api.post(`${this.base}/verify-otp`, data);
+  }
+
+  // Login
+  login(data: { phone: string; password: string }): Observable<{ token: string }> {
+    return this.api.post<{ token: string }>('/auth/login', data).pipe(
+      tap(res => {
+        if (res?.token) {
+          localStorage.setItem(this.storageKey, res.token);
+          console.log('JWT token:', res.token);
+        }
+      })
+    );
+  }
+
+  logout(): void {
+    localStorage.removeItem(this.storageKey);
+  }
+
+  getToken(): string | null {
+    return localStorage.getItem(this.storageKey);
+  }
+
+  isLoggedIn(): boolean {
+    return !!this.getToken();
+  }
+
+  getRoles(): string[] {
+    const token = this.getToken();
+    if (!token) return [];
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1] ?? ''));
+      return Array.isArray(payload?.roles) ? payload.roles : [];
+    } catch {
+      return [];
+    }
+  }
+
+  hasRole(role: string): boolean {
+    return this.getRoles().includes(role);
+  }
 }
 </file>
 
@@ -1019,46 +765,6 @@ bootstrapApplication(App, appConfig)
     </form>
   </div>
 </div>
-</file>
-
-<file path="src/app/pages/auth/login/login.component.ts">
-import { Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { AuthService } from '../../../core/services/auth.service';
-import { TranslationService } from '../../../core/services/translation.service';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-
-@Component({
-  selector: 'app-login',
-  standalone: true,
-  imports: [FormsModule, TranslatePipe],
-  templateUrl: './login.component.html',
-  styleUrls: ['./login.component.css']
-})
-export class LoginComponent {
-  private i18n = inject(TranslationService);
-  private translate = inject(TranslateService);
-
-  user = {
-    phone: '',
-    password: ''
-  };
-
-  constructor(private auth: AuthService, private router: Router) {}
-
-  onSubmit() {
-    this.auth.login(this.user).subscribe({
-      next: (res) => {
-        // TODO: зберегти токен (localStorage/service)
-        this.router.navigate([`${this.i18n.currentLanguage}/dashboard`]);
-      },
-      error: () => {
-        alert(this.translate.instant('login.error'));
-      }
-    });
-  }
-}
 </file>
 
 <file path="src/app/pages/auth/register/register.component.html">
@@ -1255,6 +961,72 @@ export class Register {
 }
 </file>
 
+<file path="src/app/pages/dashboard/dashboard.component.html">
+<div class="container mt-5">
+  <div class="text-center p-5 bg-light rounded shadow">
+    <h2 class="fw-bold text-success">
+      {{ 'dashboard.welcome' | translate:{ firstName: firstName, lastName: lastName } }}
+    </h2>
+  </div>
+
+  <div class="row mt-4">
+    <div class="col-md-4 offset-md-8">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          {{ 'dashboard.userData' | translate }}
+        </div>
+        <div class="card-body">
+          <p><strong>{{ 'dashboard.phone' | translate }}:</strong> {{ phone }}</p>
+          <p><strong>{{ 'dashboard.status' | translate }}:</strong> {{ status }}</p>
+          <p><strong>{{ 'dashboard.verified' | translate }}:</strong> {{ isVerified ? ('dashboard.yes' | translate) : ('dashboard.no' | translate) }}</p>
+          <p><strong>{{ 'dashboard.roles' | translate }}:</strong> {{ roles.join(', ') }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</file>
+
+<file path="src/app/pages/dashboard/dashboard.component.ts">
+import { Component, OnInit, inject } from '@angular/core';
+import { ApiService } from '../../core/services/api.service';
+import { TranslatePipe } from '@ngx-translate/core';
+
+@Component({
+  selector: 'app-dashboard',
+  imports: [TranslatePipe],
+  templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.css'
+})
+export class DashboardComponent implements OnInit {
+  private api = inject(ApiService);
+
+  firstName = '';
+  lastName = '';
+  phone = '';
+  status = '';
+  isVerified = false;
+  roles: string[] = [];
+
+  ngOnInit(): void {
+    this.api.get<{ data: { firstName: string; lastName: string; phone: string; status: string; isVerified: boolean; roles: string[] } }>('/user/me')
+      .subscribe({
+        next: res => {
+          this.firstName = res.data.firstName;
+          this.lastName = res.data.lastName;
+          this.phone = res.data.phone;
+          this.status = res.data.status;
+          this.isVerified = res.data.isVerified;
+          this.roles = res.data.roles;
+        },
+        error: err => {
+          console.error('Помилка при отриманні профілю', err);
+        }
+      });
+  }
+}
+</file>
+
 <file path="src/app/pages/landing-page/landing-page.css">
 body {
   background: #f8f9fa;
@@ -1300,6 +1072,165 @@ footer {
   font-size: 0.9rem; 
   padding: 0.25rem 0.5rem; 
   text-align: center;
+}
+</file>
+
+<file path="src/app/shared/components/navbar/navbar.component.html">
+<div class="container mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+    <!-- Logo + Badge -->
+    <div class="d-flex align-items-center gap-3">
+      <h4>
+        <a
+          class="text-decoration-none fw-bold text-primary m-0"
+          [routerLink]="['/', currentLanguage]">
+          {{ 'app.brand' | translate }}
+        </a>
+      </h4>
+      <span class="badge rounded-pill bg-success">{{ 'app.badge' | translate }}</span>
+    </div>
+  
+    <!-- Language Switcher + Auth Buttons -->
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mt-md-0">
+      @if (isLoggedIn() && hasRole('ROLE_ADMIN')) {
+        <a
+          class="btn btn-outline-success btn-sm ms-2"
+          [routerLink]="['/', currentLanguage, 'admin', 'users']">
+          {{ 'navbar.admin' | translate }}
+        </a>
+      }
+      
+      @if (isLoggedIn()) {
+        <a
+          class="btn btn-outline-primary btn-sm me-5"
+          [routerLink]="['/', currentLanguage, 'dashboard']"
+        >
+          {{ 'navbar.dashboard' | translate }}
+        </a>
+      }
+
+      <div class="btn-group lang-switcher me-2" role="group">
+  
+        <div class="dropdown">
+          <button 
+            class="btn btn-outline-primary btn-sm dropdown-toggle" 
+            type="button" 
+            id="langDropdown" 
+            data-bs-toggle="dropdown" 
+            aria-expanded="false">
+            {{ currentLanguage.toUpperCase() }}
+          </button>
+  
+          <ul class="dropdown-menu dropdown-langs" aria-labelledby="langDropdown">
+            @for (lang of langs; track lang) {
+              <li>
+                <button 
+                  class="dropdown-item" 
+                  [class.active]="isActive(lang)"
+                  (click)="switchLanguage(lang)">
+                  {{ lang.toUpperCase() }}
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+        
+      </div>
+      @if (!isLoggedIn()) {
+        <button 
+          class="btn btn-success btn-sm"
+          [routerLink]="['/', currentLanguage, 'auth', 'register']">
+          {{ 'actions.register' | translate }}
+        </button>
+        <button 
+          class="btn btn-outline-secondary btn-sm"
+          [routerLink]="['/', currentLanguage, 'auth', 'login']">
+          {{ 'actions.login' | translate }}
+        </button>
+      }
+      @if (isLoggedIn()) {
+        <button class="btn btn-outline-danger btn-sm ms-2" (click)="logout()">
+          {{ 'navbar.logout' | translate }}
+        </button>
+      }
+    </div>
+  </div>
+</div>
+</file>
+
+<file path="src/app/shared/components/navbar/navbar.component.ts">
+import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { TranslationService } from '../../../core/services/translation.service';
+import { AuthService } from '../../../core/services/auth.service';
+
+@Component({
+  selector: 'app-navbar',
+  standalone: true,
+  imports: [RouterLink, TranslatePipe],
+  templateUrl: './navbar.component.html',
+  styleUrls: ['./navbar.component.css']
+})
+export class Navbar {
+  private i18n = inject(TranslationService);
+  private router = inject(Router);
+  private auth = inject(AuthService);
+
+  get currentLanguage(): string {
+    return this.i18n.currentLanguage;
+  }
+
+  get langs(): string[] {
+    return this.i18n.availableLanguages;
+  }
+
+  isActive(lang: string): boolean {
+    return this.i18n.currentLanguage === lang;
+  }
+
+  switchLanguage(lang: string): void {
+    if (lang === this.i18n.currentLanguage) return;
+
+    // 1) змінюємо мову в ngx-translate + localStorage
+    this.i18n.setLanguage(lang);
+
+    // 2) будуємо новий шлях, замінивши тільки перший сегмент (:lang)
+    const tree = this.router.parseUrl(this.router.url);
+    const primary = tree.root.children['primary'];
+    const segments = primary?.segments.map(s => s.path) ?? [];
+
+    if (segments.length === 0) {
+      // на всяк випадок, якщо ми без сегментів — просто /:lang
+      this.router.navigate(['/', lang], {
+        queryParamsHandling: 'preserve',
+        preserveFragment: true
+      });
+      return;
+    }
+
+    segments[0] = lang; // заміна поточної мови на обрану
+    this.router.navigate(['/', ...segments], {
+      queryParamsHandling: 'preserve',
+      preserveFragment: true
+    });
+  }
+
+  isLoggedIn(): boolean {
+    return this.auth.isLoggedIn();
+  }
+
+  logout(): void {
+    this.auth.logout();
+    const lang = this.router.url.split('/')[1] || 'sk';
+    this.router.navigate([`/${lang}/auth/login`]);
+  }
+
+  hasRole(role: string): boolean {
+    return this.auth.hasRole(role);
+  }
+
 }
 </file>
 
@@ -1357,43 +1288,374 @@ footer {
 }
 </file>
 
-<file path="src/app/app.config.ts">
-import { ApplicationConfig, 
-        provideBrowserGlobalErrorListeners, 
-        provideZoneChangeDetection,
-        provideAppInitializer,
-        inject } from '@angular/core';
-import { provideRouter } from '@angular/router';
-import { routes } from './app.routes';
-import { ConfigService } from './core/services/config.service';
-import { provideHttpClient } from '@angular/common/http';
-import { provideTranslateService, provideTranslateLoader } from '@ngx-translate/core';
-import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
+<file path="public/i18n/de.json">
+{
+  "app": {
+    "brand": "Ihr Virtueller Buchhalter",
+    "badge": "So einfach wie 1–2–3"
+  },
+  "lang": {
+    "sk": "SK",
+    "en": "EN",
+    "ua": "UA",
+    "de": "DE"
+  },
+  "actions": {
+    "register": "Registrieren",
+    "login": "Anmelden"
+  },
+  "hero": {
+    "title": "Buchhaltung für jeden Unternehmer",
+    "subtitle": "Schnell. Online. Sorgenfrei."
+  },
+  "about": {
+    "title": "Über unseren Service",
+    "p1": "Vergessen Sie komplizierte Tabellen und endlosen Papierkram.",
+    "p2": "Mit unserem Online-System ist Buchhaltung einfach.",
+    "p3": "Alles an einem Ort, 24/7 verfügbar.",
+    "p4": "Ihre Daten sind bei uns sicher."
+  },
+  "features": {
+    "title": "Warum uns wählen?",
+    "f1": "Einfache und intuitive Benutzeroberfläche",
+    "f2": "Automatisierte Steuerberechnung",
+    "f3": "Sichere Datenspeicherung",
+    "f4": "Schneller Support",
+    "f5": "Angepasst für die Slowakei und Tschechien"
+  },
+  "footer": {
+    "secure": "Ihre Daten sind geschützt",
+    "rights": "Alle Rechte vorbehalten"
+  },
+  "register": {
+    "title": "Registrierung",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "phone": "Telefon",
+    "password": "Passwort",
+    "submit": "Registrieren",
+    "otpTitle": "Registrierungsbestätigung",
+    "otpInstruction": "Zur Bestätigung der Registrierung geben Sie bitte den Code ein, der an Ihr Telefon gesendet wurde.",
+    "otpPlaceholder": "Code eingeben",
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen",
+    "error": "Fehler bei der Registrierung",
+    "success": "Ihre Nummer wurde bestätigt! Ihr Konto wurde erstellt.",
+    "invalidCode": "Ungültiger Bestätigungscode!"
+  },
+  "login": {
+    "title": "Anmelden",
+    "phone": "Telefon",
+    "password": "Passwort",
+    "submit": "Anmelden",
+    "error": "Ungültige Telefonnummer oder Passwort!"
+  },
+  "navbar": {
+    "logout": "Abmelden",
+    "dashboard": "Mein Dashboard",
+    "admin": "Admin-Panel"
+  },
+  "dashboard": {
+    "welcome": "Willkommen, {{firstName}} {{lastName}}, in deinem Dashboard!",
+    "userData": "Deine Daten",
+    "phone": "Telefon",
+    "status": "Status",
+    "verified": "Verifiziert",
+    "yes": "Ja",
+    "no": "Nein",
+    "roles": "Rollen"
+  }
+}
+</file>
 
-export const appConfig: ApplicationConfig = {
-  providers: [
-    provideBrowserGlobalErrorListeners(),
-    provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes),
-    provideHttpClient(),
+<file path="public/i18n/en.json">
+{
+  "app": {
+    "brand": "Your Virtual Accountant",
+    "badge": "As easy as 1–2–3"
+  },
+  "lang": {
+    "sk": "SK",
+    "en": "EN",
+    "ua": "UA",
+    "de": "DE"
+  },
+  "actions": {
+    "register": "Register",
+    "login": "Log in"
+  },
+  "hero": {
+    "title": "Accounting for every entrepreneur",
+    "subtitle": "Fast. Online. Hassle-free."
+  },
+  "about": {
+    "title": "About our service",
+    "p1": "Forget about complex spreadsheets and endless paperwork.",
+    "p2": "With our online system, accounting is simple.",
+    "p3": "Everything in one place, available 24/7.",
+    "p4": "Your data is safe with us."
+  },
+  "features": {
+    "title": "Why choose us?",
+    "f1": "Simple and intuitive interface",
+    "f2": "Automated tax calculations",
+    "f3": "Secure data storage",
+    "f4": "Fast support",
+    "f5": "Tailored for Slovakia and Czechia"
+  },
+  "footer": {
+    "secure": "Your data is secure",
+    "rights": "All rights reserved"
+  },
+  "register": {
+    "title": "Register",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Phone",
+    "password": "Password",
+    "submit": "Sign up",
+    "otpTitle": "Registration confirmation",
+    "otpInstruction": "To confirm your registration, please enter the code sent to your phone.",
+    "otpPlaceholder": "Enter code",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "error": "Registration error",
+    "success": "Your number has been verified! Your account has been created.",
+    "invalidCode": "Invalid confirmation code!"
+  },
+  "login": {
+    "title": "Log in",
+    "phone": "Phone",
+    "password": "Password",
+    "submit": "Log in",
+    "error": "Invalid phone or password!"
+  },
+  "navbar": {
+    "logout": "Logout",
+    "dashboard": "My Dashboard",
+    "admin": "Admin Panel"
+  },
+  "dashboard": {
+    "welcome": "Welcome, {{firstName}} {{lastName}}, to your dashboard!",
+    "userData": "Your Data",
+    "phone": "Phone",
+    "status": "Status",
+    "verified": "Verified",
+    "yes": "Yes",
+    "no": "No",
+    "roles": "Roles"
+  }
+}
+</file>
 
-    provideAppInitializer(() => inject(ConfigService).loadConfig()),
+<file path="public/i18n/sk.json">
+{
+  "app": {
+    "brand": "Váš Virtuálny Účtovník",
+    "badge": "Jednoduché ako 1–2–3"
+  },
+  "lang": {
+    "sk": "SK",
+    "en": "EN",
+    "ua": "UA",
+    "de": "DE"
+  },
+  "actions": {
+    "register": "Registrácia",
+    "login": "Prihlásenie"
+  },
+  "hero": {
+    "title": "Účtovníctvo pre každého podnikateľa",
+    "subtitle": "Rýchlo. Online. Bez starostí."
+  },
+  "about": {
+    "title": "O našej službe",
+    "p1": "Zabudnite na zložité tabuľky a nekonečné papiere.",
+    "p2": "S naším online systémom spravujete účtovníctvo jednoducho.",
+    "p3": "Všetko máte na jednom mieste, dostupné 24/7.",
+    "p4": "Vaše dáta sú u nás v bezpečí."
+  },
+  "features": {
+    "title": "Prečo si vybrať nás?",
+    "f1": "Jednoduché a intuitívne rozhranie",
+    "f2": "Automatizované daňové výpočty",
+    "f3": "Bezpečné uloženie dát",
+    "f4": "Rýchla podpora",
+    "f5": "Prispôsobené pre Slovensko a Česko"
+  },
+  "footer": {
+    "secure": "Vaše údaje sú zabezpečené",
+    "rights": "Všetky práva vyhradené"
+  },
+  "register": {
+    "title": "Registrácia",
+    "firstName": "Meno",
+    "lastName": "Priezvisko",
+    "phone": "Telefón",
+    "password": "Heslo",
+    "submit": "Zaregistrovať sa",
+    "otpTitle": "Potvrdenie registrácie",
+    "otpInstruction": "Na potvrdenie registrácie zadajte kód, ktorý vám bol zaslaný na telefón.",
+    "otpPlaceholder": "Zadajte kód",
+    "cancel": "Zrušiť",
+    "confirm": "Potvrdiť",
+    "error": "Chyba pri registrácii",
+    "success": "Vaše číslo bolo potvrdené! Váš účet bol vytvorený.",
+    "invalidCode": "Nesprávny potvrdzovací kód!"
+  },
+  "login": {
+    "title": "Prihlásenie",
+    "phone": "Telefón",
+    "password": "Heslo",
+    "submit": "Prihlásiť sa",
+    "error": "Nesprávny telefón alebo heslo!"
+  },
+  "navbar": {
+    "logout": "Odhlásiť sa",
+    "dashboard": "Môj kabinet",
+    "admin": "Admin panel"
+  },
+  "dashboard": {
+    "welcome": "Rádi ťa vítame, {{firstName}} {{lastName}}, v tvojom kabinete!",
+    "userData": "Tvoje údaje",
+    "phone": "Telefón",
+    "status": "Stav",
+    "verified": "Overený",
+    "yes": "Áno",
+    "no": "Nie",
+    "roles": "Roly"
+  }
+}
+</file>
 
-    provideTranslateService({
-      loader: provideTranslateHttpLoader({
-        prefix: '/i18n/',
-        suffix: '.json'
-      }),
-      fallbackLang: 'en',
-      lang: 'sk'
-    })
-  ]
-};
+<file path="public/i18n/uk.json">
+{
+  "app": {
+    "brand": "Ваш Віртуальний Бухгалтер",
+    "badge": "Просто як 1–2–3"
+  },
+  "lang": {
+    "sk": "SK",
+    "en": "EN",
+    "ua": "UA",
+    "de": "DE"
+  },
+  "actions": {
+    "register": "Реєстрація",
+    "login": "Вхід"
+  },
+  "hero": {
+    "title": "Бухгалтерія для кожного підприємця",
+    "subtitle": "Швидко. Онлайн. Без клопоту."
+  },
+  "about": {
+    "title": "Про наш сервіс",
+    "p1": "Забудьте про складні таблиці й нескінченні папери.",
+    "p2": "З нашою онлайн-системою бухгалтерія — це просто.",
+    "p3": "Усе в одному місці, доступне 24/7.",
+    "p4": "Ваші дані в безпеці."
+  },
+  "features": {
+    "title": "Чому обирають нас?",
+    "f1": "Простий та інтуїтивний інтерфейс",
+    "f2": "Автоматичний розрахунок податків",
+    "f3": "Безпечне збереження даних",
+    "f4": "Швидка підтримка",
+    "f5": "Адаптовано для Словаччини та Чехії"
+  },
+  "footer": {
+    "secure": "Ваші дані захищені",
+    "rights": "Всі права захищено"
+  },
+  "register": {
+    "title": "Реєстрація",
+    "firstName": "Ім’я",
+    "lastName": "Прізвище",
+    "phone": "Телефон",
+    "password": "Пароль",
+    "submit": "Зареєструватися",
+    "otpTitle": "Підтвердження реєстрації",
+    "otpInstruction": "Для підтвердження реєстрації введіть код, який надійшов на ваш телефон.",
+    "otpPlaceholder": "Введіть код",
+    "cancel": "Скасувати",
+    "confirm": "Підтвердити",
+    "error": "Помилка реєстрації",
+    "success": "Ваш номер підтверджено! Ваш акаунт створено.",
+    "invalidCode": "Невірний код підтвердження!"
+  },
+  "login": {
+    "title": "Вхід",
+    "phone": "Телефон",
+    "password": "Пароль",
+    "submit": "Увійти",
+    "error": "Невірний телефон або пароль!"
+  },
+  "navbar": {
+    "logout": "Вийти",
+    "dashboard": "Мій кабінет",
+    "admin": "Адмін панель"
+  },
+  "dashboard": {
+    "welcome": "Раді вітати тебе, {{firstName}} {{lastName}}, у твоєму кабінеті!",
+    "userData": "Твої дані",
+    "phone": "Телефон",
+    "status": "Статус",
+    "verified": "Верифікований",
+    "yes": "Так",
+    "no": "Ні",
+    "roles": "Ролі"
+  }
+}
 </file>
 
 <file path="src/app/app.html">
 <app-navbar></app-navbar>
 <router-outlet></router-outlet>
+</file>
+
+<file path="src/app/pages/auth/login/login.component.ts">
+import { Component, OnInit, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
+import { TranslationService } from '../../../core/services/translation.service';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+
+@Component({
+  selector: 'app-login',
+  standalone: true,
+  imports: [FormsModule, TranslatePipe],
+  templateUrl: './login.component.html',
+  styleUrls: ['./login.component.css']
+})
+export class LoginComponent implements OnInit {
+  private i18n = inject(TranslationService);
+  private translate = inject(TranslateService);
+
+  user = {
+    phone: '',
+    password: ''
+  };
+
+  constructor(private auth: AuthService, private router: Router) {}
+
+  ngOnInit(): void {
+    if (this.auth.isLoggedIn()) {
+      this.router.navigate([`/${this.i18n.currentLanguage}/dashboard`]);
+    }
+  }
+
+  onSubmit() {
+    this.auth.login(this.user).subscribe({
+      next: () => {
+        this.router.navigate([`${this.i18n.currentLanguage}/dashboard`]);
+      },
+      error: () => {
+        alert(this.translate.instant('login.error'));
+      }
+    });
+  }
+}
 </file>
 
 <file path="src/app/pages/landing-page/landing-page.ts">
@@ -1531,25 +1793,39 @@ export class LandingPage {
 }
 </file>
 
-<file path="src/app/app.routes.ts">
-import { Routes } from '@angular/router';
-import { LandingPage } from './pages/landing-page/landing-page';
-import { DashboardComponent } from './pages/dashboard/dashboard.component';
+<file path="src/app/app.config.ts">
+import { ApplicationConfig, 
+        provideBrowserGlobalErrorListeners, 
+        provideZoneChangeDetection,
+        provideAppInitializer,
+        inject } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+import { ConfigService } from './core/services/config.service';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideTranslateService, provideTranslateLoader } from '@ngx-translate/core';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
+import { jwtInterceptor } from './core/interceptors/jwt.interceptor';
 
-export const routes: Routes = [
-  {
-    path: ':lang',
-    children: [
-      { path: '', component: LandingPage },
-      {
-        path: 'auth',
-        loadChildren: () =>
-          import('./pages/auth/auth.routes').then((m) => m.AUTH_ROUTES)
-      },
-      { path: 'dashboard', component: DashboardComponent }
-    ]
-  }
-];
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideZoneChangeDetection({ eventCoalescing: true }),
+    provideRouter(routes),
+    provideHttpClient(withInterceptors([jwtInterceptor])),
+
+    provideAppInitializer(() => inject(ConfigService).loadConfig()),
+
+    provideTranslateService({
+      loader: provideTranslateHttpLoader({
+        prefix: '/i18n/',
+        suffix: '.json'
+      }),
+      fallbackLang: 'en',
+      lang: 'sk'
+    })
+  ]
+};
 </file>
 
 <file path="src/app/app.ts">
@@ -1618,6 +1894,30 @@ export class App {
     <div class="mt-1">© 2025 {{ 'footer.rights' | translate }}</div>
   </footer>
 </div>
+</file>
+
+<file path="src/app/app.routes.ts">
+import { Routes } from '@angular/router';
+import { LandingPage } from './pages/landing-page/landing-page';
+import { DashboardComponent } from './pages/dashboard/dashboard.component';
+import { authGuard } from './core/guards/auth.guard';
+import { AdminUsersComponent } from './pages/admin-users/admin-users.component';
+
+export const routes: Routes = [
+  {
+    path: ':lang',
+    children: [
+      { path: '', component: LandingPage },
+      {
+        path: 'auth',
+        loadChildren: () =>
+          import('./pages/auth/auth.routes').then((m) => m.AUTH_ROUTES)
+      },
+      { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
+      { path: 'admin/users', component: AdminUsersComponent, canActivate: [authGuard] }
+    ]
+  }
+];
 </file>
 
 </files>

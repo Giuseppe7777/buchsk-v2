@@ -61,7 +61,8 @@
   },
   "navbar": {
     "logout": "Logout",
-    "dashboard": "My Dashboard"
+    "dashboard": "My Dashboard",
+    "admin": "Admin Panel"
   },
   "dashboard": {
     "welcome": "Welcome, {{firstName}} {{lastName}}, to your dashboard!",
@@ -72,5 +73,17 @@
     "yes": "Yes",
     "no": "No",
     "roles": "Roles"
+  },
+  "admin": {
+    "users": {
+      "title": "Users"
+    },
+    "menu": {
+      "users": "Users",
+      "messages": "Messages",
+      "invoices": "Invoices",
+      "reports": "Reports",
+      "documents": "Documents"
+    }
   }
 }

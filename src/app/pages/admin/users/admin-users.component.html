@@ -1,0 +1,31 @@
+<div class="container mt-5">
+  <h2 class="mb-4">{{ 'admin.users.title' | translate }}</h2>
+
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>{{ 'register.firstName' | translate }}</th>
+        <th>{{ 'register.lastName' | translate }}</th>
+        <th>{{ 'register.phone' | translate }}</th>
+        <th>Status</th>
+        <th>Verified</th>
+        <th>Roles</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (u of users; track u.id) {
+        <tr>
+          <td>{{ u.id }}</td>
+          <td>{{ u.firstName }}</td>
+          <td>{{ u.lastName }}</td>
+          <td>{{ u.phone }}</td>
+          <td>{{ u.status }}</td>
+          <td>{{ u.isVerified }}</td>
+          <td>{{ u.roles.join(', ') }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+

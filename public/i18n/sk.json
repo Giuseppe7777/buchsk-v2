@@ -61,7 +61,8 @@
   },
   "navbar": {
     "logout": "Odhlásiť sa",
-    "dashboard": "Môj kabinet"
+    "dashboard": "Môj kabinet",
+    "admin": "Admin panel"
   },
   "dashboard": {
     "welcome": "Rádi ťa vítame, {{firstName}} {{lastName}}, v tvojom kabinete!",
@@ -72,5 +73,17 @@
     "yes": "Áno",
     "no": "Nie",
     "roles": "Roly"
+  },
+  "admin": {
+    "users": {
+      "title": "Používatelia"
+    },
+    "menu": {
+      "users": "Používatelia",
+      "messages": "Správy",
+      "invoices": "Faktúry",
+      "reports": "Výkazy",
+      "documents": "Dokumenty"
+    }
   }
 }

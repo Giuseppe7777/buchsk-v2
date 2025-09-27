@@ -19,7 +19,7 @@ export class DashboardComponent implements OnInit {
   roles: string[] = [];
 
   ngOnInit(): void {
-    this.api.get<{ data: { firstName: string; lastName: string; phone: string; status: string; isVerified: boolean; roles: string[] } }>('/profile/me')
+    this.api.get<{ data: { firstName: string; lastName: string; phone: string; status: string; isVerified: boolean; roles: string[] } }>('/user/me')
       .subscribe({
         next: res => {
           this.firstName = res.data.firstName;
