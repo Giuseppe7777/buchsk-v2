@@ -72,7 +72,17 @@
     "verified": "Overený",
     "yes": "Áno",
     "no": "Nie",
-    "roles": "Roly"
+    "roles": "Roly",
+    "home": {
+      "welcome": "Vitajte v kabinete!",
+      "overview": "Prehľad",
+      "profile": "Profil",
+      "documents": "Dokumenty",
+      "finances": "Financie",
+      "invoices": "Faktúry",
+      "taxes": "Dane",
+      "settings": "Nastavenia"
+    }
   },
   "admin": {
     "users": {

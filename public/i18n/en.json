@@ -72,7 +72,17 @@
     "verified": "Verified",
     "yes": "Yes",
     "no": "No",
-    "roles": "Roles"
+    "roles": "Roles",
+    "home": {
+      "welcome": "Welcome to the Dashboard!",
+      "overview": "Overview",
+      "profile": "Profile",
+      "documents": "Documents",
+      "finances": "Finances",
+      "invoices": "Invoices",
+      "taxes": "Taxes",
+      "settings": "Settings"
+    }
   },
   "admin": {
     "users": {

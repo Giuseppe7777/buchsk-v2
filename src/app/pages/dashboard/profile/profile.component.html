@@ -1,0 +1,26 @@
+@if (loading) {
+  <div>Loading profile...</div>
+}
+
+@if (error) {
+  <div class="text-danger">{{ error }}</div>
+}
+
+@if (user) {
+  <h3>👤 Профіль підприємця</h3>
+  <ul class="list-group">
+    <li class="list-group-item"><strong>ID:</strong> {{ user.id }}</li>
+    <li class="list-group-item"><strong>Phone:</strong> {{ user.phone }}</li>
+    <li class="list-group-item"><strong>First Name:</strong> {{ user.firstName }}</li>
+    <li class="list-group-item"><strong>Last Name:</strong> {{ user.lastName }}</li>
+    <li class="list-group-item"><strong>Status:</strong> {{ user.status }}</li>
+    <li class="list-group-item"><strong>Verified:</strong> {{ user.isVerified }}</li>
+    <li class="list-group-item">
+      <strong>Roles:</strong>
+      @for (role of user.roles; track role) {
+        <span class="badge bg-secondary me-1">{{ role }}</span>
+      }
+    </li>
+  </ul>
+}
+

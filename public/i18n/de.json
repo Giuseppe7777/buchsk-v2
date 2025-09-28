@@ -72,7 +72,17 @@
     "verified": "Verifiziert",
     "yes": "Ja",
     "no": "Nein",
-    "roles": "Rollen"
+    "roles": "Rollen",
+    "home": {
+      "welcome": "Willkommen im Dashboard!",
+      "overview": "Übersicht",
+      "profile": "Profil",
+      "documents": "Dokumente",
+      "finances": "Finanzen",
+      "invoices": "Rechnungen",
+      "taxes": "Steuern",
+      "settings": "Einstellungen"
+    }
   },
   "admin": {
     "users": {

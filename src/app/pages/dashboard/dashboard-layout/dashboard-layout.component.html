@@ -1,0 +1,49 @@
+<div class="container mt-5">
+  <div class="row">
+    <!-- Sidebar (картки-меню) -->
+    <nav class="col-12 col-md-3 col-lg-2 bg-light p-3 vh-100 mt-5">
+      <ul class="nav flex-column">
+        <li class="nav-item mb-2">
+          <a class="nav-link" [routerLink]="['/', currentLanguage, 'dashboard', 'overview']">
+            📊 {{ 'dashboard.home.overview' | translate }}
+          </a>
+        </li>
+        <li class="nav-item mb-2">
+          <a class="nav-link" [routerLink]="['/', currentLanguage, 'dashboard', 'profile']">
+            👤 {{ 'dashboard.home.profile' | translate }}
+          </a>
+        </li>
+        <li class="nav-item mb-2">
+          <a class="nav-link" [routerLink]="['/', currentLanguage, 'dashboard', 'documents']">
+            📂 {{ 'dashboard.home.documents' | translate }}
+          </a>
+        </li>
+        <li class="nav-item mb-2">
+          <a class="nav-link" [routerLink]="['/', currentLanguage, 'dashboard', 'finances']">
+            💰 {{ 'dashboard.home.finances' | translate }}
+          </a>
+        </li>
+        <li class="nav-item mb-2">
+          <a class="nav-link" [routerLink]="['/', currentLanguage, 'dashboard', 'invoices']">
+            🧾 {{ 'dashboard.home.invoices' | translate }}
+          </a>
+        </li>
+        <li class="nav-item mb-2">
+          <a class="nav-link" [routerLink]="['/', currentLanguage, 'dashboard', 'taxes']">
+            📑 {{ 'dashboard.home.taxes' | translate }}
+          </a>
+        </li>
+        <li class="nav-item mb-2">
+          <a class="nav-link" [routerLink]="['/', currentLanguage, 'dashboard', 'settings']">
+            ⚙️ {{ 'dashboard.home.settings' | translate }}
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Контент -->
+    <main class="text-center col-12 col-md-9 col-lg-10 p-4">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

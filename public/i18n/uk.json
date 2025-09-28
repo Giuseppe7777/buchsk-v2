@@ -72,7 +72,17 @@
     "verified": "Верифікований",
     "yes": "Так",
     "no": "Ні",
-    "roles": "Ролі"
+    "roles": "Ролі",
+    "home": {
+      "welcome": "Ласкаво просимо до кабінету!",
+      "overview": "Огляд",
+      "profile": "Профіль",
+      "documents": "Документи",
+      "finances": "Фінанси",
+      "invoices": "Рахунки",
+      "taxes": "Податки",
+      "settings": "Налаштування"
+    }
   },
   "admin": {
     "users": {
