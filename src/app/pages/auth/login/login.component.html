@@ -30,6 +30,16 @@
       <button type="submit" class="btn btn-primary w-100">
         {{ 'login.submit' | translate }}
       </button>
+
+      <!-- посилання "Забули пароль?" -->
+      <div class="text-center mt-2">
+        <a
+          [routerLink]="['/', i18n.currentLanguage, 'auth', 'forgot-password']"
+          class="link-secondary small text-decoration-none"
+        >
+          {{ 'login.forgotPassword' | translate }}
+        </a>
+      </div>
     </form>
   </div>
 </div>

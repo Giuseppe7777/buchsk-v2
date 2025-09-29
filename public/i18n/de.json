@@ -59,7 +59,8 @@
     "phone": "Telefon",
     "password": "Passwort",
     "submit": "Anmelden",
-    "error": "Ungültige Telefonnummer oder Passwort!"
+    "error": "Ungültige Telefonnummer oder Passwort!",
+    "forgotPassword": "Passwort vergessen?"
   },
   "navbar": {
     "logout": "Abmelden",

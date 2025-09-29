@@ -59,7 +59,8 @@
     "phone": "Phone",
     "password": "Password",
     "submit": "Log in",
-    "error": "Invalid phone or password!"
+    "error": "Invalid phone or password!",
+    "forgotPassword": "Forgot password?"
   },
   "navbar": {
     "logout": "Logout",

@@ -59,7 +59,8 @@
     "phone": "Telefón",
     "password": "Heslo",
     "submit": "Prihlásiť sa",
-    "error": "Nesprávny telefón alebo heslo!"
+    "error": "Nesprávny telefón alebo heslo!",
+    "forgotPassword": "Zabudli ste heslo?"
   },
   "navbar": {
     "logout": "Odhlásiť sa",

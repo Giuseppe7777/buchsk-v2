@@ -39,6 +39,10 @@ export class AuthService {
     );
   }
 
+  forgotPassword(phone: string) {
+  return this.api.post('/auth/forgot-password', { phone });
+}
+
   logout(): void {
     localStorage.removeItem(this.storageKey);
   }

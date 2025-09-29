@@ -57,7 +57,7 @@
           role="button"
           class="bi position-absolute end-0 me-3"
           style="top: 72%; transform: translateY(-50%);"
-          [ngClass]="passwordVisible ? 'bi-eye-slash' : 'bi-eye'"
+          [ngClass]="passwordVisible ? 'bi-eye' : 'bi-eye-slash'"
           (click)="passwordVisible = !passwordVisible"
         ></i>
       </div>
@@ -78,7 +78,7 @@
             role="button"
             class="bi position-absolute end-0 me-3"
             style="top: 72%; transform: translateY(-50%);"
-            [ngClass]="confirmPasswordVisible ? 'bi-eye-slash' : 'bi-eye'"
+            [ngClass]="confirmPasswordVisible ? 'bi-eye' : 'bi-eye-slash'"
             (click)="confirmPasswordVisible = !confirmPasswordVisible">
           </i>
         </div>
