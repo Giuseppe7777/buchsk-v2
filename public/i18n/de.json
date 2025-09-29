@@ -42,6 +42,8 @@
     "lastName": "Nachname",
     "phone": "Telefon",
     "password": "Passwort",
+    "confirmPassword": "Passwort bestätigen",
+    "passwordsDontMatch": "Passwörter stimmen nicht überein",
     "submit": "Registrieren",
     "otpTitle": "Registrierungsbestätigung",
     "otpInstruction": "Zur Bestätigung der Registrierung geben Sie bitte den Code ein, der an Ihr Telefon gesendet wurde.",

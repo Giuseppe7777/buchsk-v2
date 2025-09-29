@@ -4,9 +4,10 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { NgClass } from '@angular/common';
 @Component({
   selector: 'app-register',
-  imports: [FormsModule, TranslatePipe],
+  imports: [FormsModule, TranslatePipe, NgClass],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css'
 })
@@ -23,6 +24,10 @@ export class Register {
     password: ''
   };
 
+  confirmPassword: string = '';   // нове поле для підтвердження пароля
+  passwordVisible = false;        // прапорець для "ока"
+  confirmPasswordVisible = false; // прапорець для "ока"
+
   enteredCode: string = '';
 
   toastMessage: string | null = null;   // повідомлення для тосту
@@ -31,6 +36,12 @@ export class Register {
   constructor(private auth: AuthService, private router: Router) {}
 
   onSubmit() {
+    // перевірка перед відправкою
+    if (this.user.password !== this.confirmPassword) {
+      this.showToastMessage(this.translate.instant('register.passwordsDontMatch'));
+      return;
+    }
+
     this.auth.register(this.user).subscribe({
       next: () => {
         this.step = 'otp';

@@ -2,7 +2,7 @@
 
   <!-- ======= СТАН 1: Форма реєстрації ======= -->
   @if (step === 'form') {
-    <div class="border p-4 rounded shadow-sm bg-white">
+    <div class="border p-4 rounded shadow-sm bg-white w-50 mx-auto">
       <h2 class="mb-4 text-center">{{ 'register.title' | translate }}</h2>
 
       <form (ngSubmit)="onSubmit()" #registerForm="ngForm">
@@ -42,17 +42,54 @@
           />
         </div>
 
-        <div class="mb-3">
-          <label for="password" class="form-label">{{ 'register.password' | translate }}</label>
+          <!-- Пароль -->
+      <div class="mb-3 position-relative">
+        <label for="password" class="form-label">{{ 'register.password' | translate }}</label>
+        <input
+          [type]="passwordVisible ? 'text' : 'password'"
+          id="password"
+          name="password"
+          [(ngModel)]="user.password"
+          required
+          class="form-control pe-5"
+        />
+        <i
+          role="button"
+          class="bi position-absolute end-0 me-3"
+          style="top: 72%; transform: translateY(-50%);"
+          [ngClass]="passwordVisible ? 'bi-eye-slash' : 'bi-eye'"
+          (click)="passwordVisible = !passwordVisible"
+        ></i>
+      </div>
+
+
+        <!-- Підтвердження пароля -->
+        <div class="mb-3 position-relative">
+          <label for="confirmPassword" class="form-label">{{ 'register.confirmPassword' | translate }}</label>
           <input
-            type="password"
-            id="password"
-            name="password"
-            [(ngModel)]="user.password"
+            [type]="confirmPasswordVisible ? 'text' : 'password'"
+            id="confirmPassword"
+            name="confirmPassword"
+            [(ngModel)]="confirmPassword"
             required
             class="form-control"
           />
+          <i
+            role="button"
+            class="bi position-absolute end-0 me-3"
+            style="top: 72%; transform: translateY(-50%);"
+            [ngClass]="confirmPasswordVisible ? 'bi-eye-slash' : 'bi-eye'"
+            (click)="confirmPasswordVisible = !confirmPasswordVisible">
+          </i>
         </div>
+
+        <!-- Повідомлення про невідповідність -->
+        @if (user.password && confirmPassword && user.password !== confirmPassword) {
+          <div class="text-danger">
+            {{ 'register.passwordsDontMatch' | translate }}
+          </div>
+        }
+
 
         <button type="submit" class="btn btn-success w-100">
           {{ 'register.submit' | translate }}

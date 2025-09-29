@@ -1,26 +1,28 @@
 @if (loading) {
-  <div>Loading profile...</div>
+  <div>{{ 'dashboard.loading' | translate }}</div>
 }
 
 @if (error) {
-  <div class="text-danger">{{ error }}</div>
+  <div class="text-danger">{{ error | translate }}</div>
 }
 
 @if (user) {
-  <h3>👤 Профіль підприємця</h3>
+  <h3>👤 {{ 'dashboard.userData' | translate }}</h3>
   <ul class="list-group">
     <li class="list-group-item"><strong>ID:</strong> {{ user.id }}</li>
-    <li class="list-group-item"><strong>Phone:</strong> {{ user.phone }}</li>
-    <li class="list-group-item"><strong>First Name:</strong> {{ user.firstName }}</li>
-    <li class="list-group-item"><strong>Last Name:</strong> {{ user.lastName }}</li>
-    <li class="list-group-item"><strong>Status:</strong> {{ user.status }}</li>
-    <li class="list-group-item"><strong>Verified:</strong> {{ user.isVerified }}</li>
+    <li class="list-group-item"><strong>{{ 'dashboard.phone' | translate }}:</strong> {{ user.phone }}</li>
+    <li class="list-group-item"><strong>{{ 'register.firstName' | translate }}:</strong> {{ user.firstName }}</li>
+    <li class="list-group-item"><strong>{{ 'register.lastName' | translate }}:</strong> {{ user.lastName }}</li>
+    <li class="list-group-item"><strong>{{ 'dashboard.status' | translate }}:</strong> {{ user.status }}</li>
     <li class="list-group-item">
-      <strong>Roles:</strong>
+      <strong>{{ 'dashboard.verified' | translate }}:</strong>
+      {{ user.isVerified ? ('dashboard.yes' | translate) : ('dashboard.no' | translate) }}
+    </li>
+    <li class="list-group-item">
+      <strong>{{ 'dashboard.roles' | translate }}:</strong>
       @for (role of user.roles; track role) {
         <span class="badge bg-secondary me-1">{{ role }}</span>
       }
     </li>
   </ul>
 }
-

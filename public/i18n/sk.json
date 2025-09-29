@@ -42,6 +42,8 @@
     "lastName": "Priezvisko",
     "phone": "Telefón",
     "password": "Heslo",
+    "confirmPassword": "Heslo potvrdenie",
+    "passwordsDontMatch": "Heslá sa nezhodujú",
     "submit": "Zaregistrovať sa",
     "otpTitle": "Potvrdenie registrácie",
     "otpInstruction": "Na potvrdenie registrácie zadajte kód, ktorý vám bol zaslaný na telefón.",

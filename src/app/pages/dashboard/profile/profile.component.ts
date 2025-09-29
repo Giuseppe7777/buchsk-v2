@@ -1,5 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { ApiService } from '../../../core/services/api.service';
+import { TranslatePipe } from '@ngx-translate/core';
 
 interface UserProfile {
   id: number;
@@ -20,6 +21,7 @@ interface ApiResponse<T> {
 @Component({
   selector: 'app-profile',
   standalone: true,
+  imports: [TranslatePipe],   
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
@@ -36,8 +38,8 @@ export class ProfileComponent implements OnInit {
         this.user = res.data;
         this.loading = false;
       },
-      error: (err) => {
-        this.error = err.message || 'Failed to load profile';
+      error: () => {
+        this.error = 'dashboard.error';
         this.loading = false;
       }
     });
