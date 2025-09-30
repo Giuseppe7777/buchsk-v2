@@ -98,5 +98,25 @@
       "reports": "Reports",
       "documents": "Documents"
     }
+  },
+  "forgotPassword": {
+    "title": "Reset your password",
+    "instruction": "Enter your phone number and we will send you a code to reset your password.",
+    "phone": "Phone number",
+    "submit": "Send code",
+    "success": "If the number is registered, we sent a code.",
+    "error": "Failed to send code. Please try again later."
+  },
+  "resetPassword": {
+    "title": "Reset password",
+    "instruction": "Enter the code from SMS and your new password.",
+    "otp": "Verification code",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "mismatch": "Passwords do not match",
+    "submit": "Change password",
+    "success": "Password changed successfully. Please log in.",
+    "error": "Password reset failed. Try again.",
+    "errorRequired": "All fields are required."
   }
 }

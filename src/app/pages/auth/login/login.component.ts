@@ -21,6 +21,9 @@ export class LoginComponent implements OnInit {
     password: ''
   };
 
+  showPassword =false;
+  toggleShowPassword() { this.showPassword = !this.showPassword; }
+
   constructor(private auth: AuthService, private router: Router) {}
 
   ngOnInit(): void {

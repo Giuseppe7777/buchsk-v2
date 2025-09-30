@@ -4,26 +4,26 @@ import { ProfileComponent } from './profile/profile.component';
 import { Component } from '@angular/core';
 
 // заглушки для підсторінок (пізніше заміниш на справжні компоненти)
-@Component({ template: `<h3>📊 Overview works!</h3>` })
+@Component({ selector: 'app-overview', template: `<h3>📊 Overview works!</h3>` })
 class OverviewComponent {}
 
-@Component({ template: `<h3>📂 Documents works!</h3>` })
+@Component({ selector: 'app-documents', template: `<h3>📂 Documents works!</h3>` })
 class DocumentsComponent {}
 
-@Component({ template: `<h3>💰 Finances works!</h3>` })
+@Component({ selector: 'app-finances', template: `<h3>💰 Finances works!</h3>` })
 class FinancesComponent {}
 
-@Component({ template: `<h3>🧾 Invoices works!</h3>` })
+@Component({ selector: 'app-invoices', template: `<h3>🧾 Invoices works!</h3>` })
 class InvoicesComponent {}
 
-@Component({ template: `<h3>📑 Taxes works!</h3>` })
+@Component({ selector: 'app-taxes', template: `<h3>📑 Taxes works!</h3>` })
 class TaxesComponent {}
 
-@Component({ template: `<h3>⚙️ Settings works!</h3>` })
+@Component({ selector: 'app-settings', template: `<h3>⚙️ Settings works!</h3>` })
 class SettingsComponent {}
 
 // вітання прямо у layout (без окремого компонента)
-@Component({ template: `<h3>👋 Ласкаво просимо до кабінету!</h3>` })
+@Component({ selector: 'app-dashboard-welcome', template: `<h3>👋 Ласкаво просимо до кабінету!</h3>` })
 class DashboardWelcomeComponent {}
 
 export const DASHBOARD_ROUTES: Routes = [

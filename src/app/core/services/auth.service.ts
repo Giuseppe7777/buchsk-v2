@@ -29,7 +29,7 @@ export class AuthService {
 
   // Login
   login(data: { phone: string; password: string }): Observable<{ token: string }> {
-    return this.api.post<{ token: string }>('/auth/login', data).pipe(
+    return this.api.post<{ token: string }>(`${this.base}/login`, data).pipe(
       tap(res => {
         if (res?.token) {
           localStorage.setItem(this.storageKey, res.token);
@@ -40,8 +40,12 @@ export class AuthService {
   }
 
   forgotPassword(phone: string) {
-  return this.api.post('/auth/forgot-password', { phone });
-}
+    return this.api.post(`${this.base}/forgot-password`, { phone });
+  }
+
+  resetPassword(data: { phone: string; otp: string; newPassword: string }): Observable<any> {
+    return this.api.post(`${this.base}/reset-password`, data);
+  }
 
   logout(): void {
     localStorage.removeItem(this.storageKey);

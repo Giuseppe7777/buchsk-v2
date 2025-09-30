@@ -17,14 +17,24 @@
 
       <div class="mb-3">
         <label for="password" class="form-label">{{ 'login.password' | translate }}</label>
-        <input
-          type="password"
-          id="password"
-          name="password"
-          [(ngModel)]="user.password"
-          required
-          class="form-control"
-        />
+        <div class="input-group">
+          <input
+            id="password"
+            name="password"
+            [type]="showPassword ? 'text' : 'password'"
+            [(ngModel)]="user.password"
+            required
+            class="form-control"
+            autocomplete="current-password"
+          />
+          <button type="button"
+                  class="btn btn-outline-secondary"
+                  (click)="toggleShowPassword()"
+                  [attr.aria-pressed]="showPassword"
+                  title="Toggle visibility">
+            {{ showPassword ? '🙈' : '👁' }}
+          </button>
+        </div>
       </div>
 
       <button type="submit" class="btn btn-primary w-100">

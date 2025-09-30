@@ -70,10 +70,14 @@ src/app/pages/admin/admin-layout/admin-layout.component.ts
 src/app/pages/admin/users/admin-users.component.html
 src/app/pages/admin/users/admin-users.component.ts
 src/app/pages/auth/auth.routes.ts
+src/app/pages/auth/forgot-password/forgot-password.component.html
+src/app/pages/auth/forgot-password/forgot-password.component.ts
 src/app/pages/auth/login/login.component.html
 src/app/pages/auth/login/login.component.ts
 src/app/pages/auth/register/register.component.html
 src/app/pages/auth/register/register.component.ts
+src/app/pages/auth/reset-password/reset-password.component.html
+src/app/pages/auth/reset-password/reset-password.component.ts
 src/app/pages/dashboard/dashboard-layout/dashboard-layout.component.html
 src/app/pages/dashboard/dashboard-layout/dashboard-layout.component.ts
 src/app/pages/dashboard/dashboard.routes.ts
@@ -96,6 +100,155 @@ tsconfig.spec.json
 
 <files>
 This section contains the contents of the repository's files.
+
+<file path="src/app/pages/auth/reset-password/reset-password.component.html">
+<div class="container mt-5">
+  <div class="mx-auto" style="max-width: 350px;">
+    <h2 class="mb-3 text-center">{{ 'resetPassword.title' | translate }}</h2>
+    <p class="text-muted text-center">{{ 'resetPassword.instruction' | translate }}</p>
+
+    <form (ngSubmit)="onSubmit()">
+      <div class="mb-3">
+        <label for="otp" class="form-label">{{ 'resetPassword.otp' | translate }}</label>
+        <input
+          id="otp"
+          name="otp"
+          type="text"
+          [(ngModel)]="otp"
+          required
+          class="form-control"
+          autocomplete="one-time-code"
+        />
+      </div>
+
+      <div class="mb-3">
+        <label for="newPassword" class="form-label">{{ 'resetPassword.newPassword' | translate }}</label>
+        <input
+          id="newPassword"
+          name="newPassword"
+          type="showNew ? 'text' : 'password'" 
+          [(ngModel)]="newPassword"
+          required
+          class="form-control"
+          autocomplete="new-password"
+        />
+        <button type="button"
+              class="btn btn-outline-secondary"
+              (click)="toggleShowNew()"
+              [attr.aria-pressed]="showNew"
+              title="Toggle visibility">
+        {{ showNew ? '🙈' : '👁' }}
+      </button>
+      </div>
+
+      <div class="mb-3">
+        <label for="confirmPassword" class="form-label">{{ 'resetPassword.confirmPassword' | translate }}</label>
+        <input
+          id="confirmPassword"
+          name="confirmPassword"
+          [type]="showConfirm ? 'text' : 'password'"
+          [(ngModel)]="confirmPassword"
+          required
+          class="form-control"
+          autocomplete="new-password"
+        />
+        <button type="button"
+              class="btn btn-outline-secondary"
+              (click)="toggleShowConfirm()"
+              [attr.aria-pressed]="showConfirm"
+              title="Toggle visibility">
+        {{ showConfirm ? '🙈' : '👁' }}
+      </button>
+        @if (confirmPassword && newPassword && confirmPassword !== newPassword) {
+          <small class="text-danger">{{ 'resetPassword.mismatch' | translate }}</small>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100"
+              [disabled]="!otp || !newPassword || !confirmPassword || newPassword !== confirmPassword">
+        {{ 'resetPassword.submit' | translate }}
+      </button>
+    </form>
+
+    @if (toastMessage) {
+      <div class="alert alert-info mt-3">{{ toastMessage }}</div>
+    }
+  </div>
+</div>
+</file>
+
+<file path="src/app/pages/auth/reset-password/reset-password.component.ts">
+import { Component, OnInit, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
+import { TranslationService } from '../../../core/services/translation.service';
+
+@Component({
+  selector: 'app-reset-password',
+  standalone: true,
+  imports: [FormsModule, TranslatePipe],
+  templateUrl: './reset-password.component.html',
+  styleUrls: ['./reset-password.component.css']
+})
+export class ResetPasswordComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private translate = inject(TranslateService);
+  private auth = inject(AuthService);
+  public i18n = inject(TranslationService);
+
+  phone = '';
+  otp = '';
+  newPassword = '';
+  confirmPassword = '';
+  toastMessage: string | null = null;
+
+  showNew = false;
+  showConfirm = false;
+
+  toggleShowNew() { this.showNew = !this.showNew };
+  toggleShowConfirm() { this.showConfirm = !this.showConfirm }
+
+  ngOnInit(): void {
+    this.route.queryParamMap.subscribe(params => {
+      this.phone = params.get('phone') ?? '';
+    });
+  }
+
+  onSubmit() {
+    if (!this.phone || !this.otp || !this.newPassword || !this.confirmPassword) {
+      this.toastMessage = this.translate.instant('resetPassword.errorRequired');
+      return;
+    }
+
+    if (this.newPassword !== this.confirmPassword) {
+      this.toastMessage = this.translate.instant('resetPassword.mismatch');
+      return;
+    }
+
+    this.auth.resetPassword({
+      phone: this.phone,
+      otp: this.otp,
+      newPassword: this.newPassword
+    }).subscribe({
+      next: () => {
+        this.toastMessage = this.translate.instant('resetPassword.success');
+        // невелика пауза, потім редірект на логін
+        setTimeout(() => {
+          this.router.navigate([`/${this.i18n.currentLanguage}/auth/login`]);
+        }, 1500);
+      },
+      error: (err) => {
+        console.error('Reset password error', err);
+        this.toastMessage = this.translate.instant('resetPassword.error');
+      }
+    });
+  }
+
+}
+</file>
 
 <file path=".editorconfig">
 # Editor configuration, see https://editorconfig.org
@@ -587,11 +740,90 @@ export class AdminUsersComponent implements OnInit {
 import { Routes } from '@angular/router';
 import { Register } from './register/register.component';
 import { LoginComponent } from './login/login.component';
+import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
+import { ResetPasswordComponent } from './reset-password/reset-password.component';
 
 export const AUTH_ROUTES: Routes = [
   { path: 'register', component: Register },
-  { path: 'login', component: LoginComponent }
+  { path: 'login', component: LoginComponent },
+  { path: 'forgot-password', component: ForgotPasswordComponent },
+  { path: 'reset-password', component: ResetPasswordComponent }
 ];
+</file>
+
+<file path="src/app/pages/auth/forgot-password/forgot-password.component.html">
+<div class="container mt-5">
+  <div class="mx-auto" style="max-width: 350px;">
+    <h2 class="mb-3 text-center">{{ 'forgotPassword.title' | translate }}</h2>
+    <p class="text-muted text-center">{{ 'forgotPassword.instruction' | translate }}</p>
+
+    <form (ngSubmit)="onSubmit()">
+      <div class="mb-3">
+        <label for="phone" class="form-label">{{ 'forgotPassword.phone' | translate }}</label>
+        <input
+          type="tel"
+          id="phone"
+          name="phone"
+          [(ngModel)]="phone"
+          required
+          class="form-control"
+        />
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100">
+        {{ 'forgotPassword.submit' | translate }}
+      </button>
+    </form>
+
+    @if (toastMessage) {
+      <div class="alert alert-info mt-3">{{ toastMessage }}</div>
+    }
+  </div>
+</div>
+</file>
+
+<file path="src/app/pages/auth/forgot-password/forgot-password.component.ts">
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { AuthService } from '../../../core/services/auth.service';
+import { TranslationService } from '../../../core/services/translation.service';
+
+@Component({
+  selector: 'app-forgot-password',
+  standalone: true,
+  imports: [FormsModule, TranslatePipe],
+  templateUrl: './forgot-password.component.html',
+  styleUrls: ['./forgot-password.component.css']
+})
+export class ForgotPasswordComponent {
+  private auth = inject(AuthService);
+  private router = inject(Router);
+  private translate = inject(TranslateService);
+  public i18n = inject(TranslationService);
+
+  phone: string = '';
+  toastMessage: string | null = null;
+
+  onSubmit() {
+    this.auth.forgotPassword(this.phone).subscribe({
+      next: () => {
+        this.toastMessage = this.translate.instant('forgotPassword.success');
+        // після успіху ведемо на reset-password
+        setTimeout(() => {
+          this.router.navigate([`/${this.i18n.currentLanguage}/auth/reset-password`], {
+            queryParams: { phone: this.phone }
+          });
+        }, 1500);
+      },
+      error: (err) => {
+        console.error('Forgot password error', err);
+        this.toastMessage = this.translate.instant('forgotPassword.error');
+      }
+    });
+  }
+}
 </file>
 
 <file path="src/app/pages/dashboard/dashboard-layout/dashboard-layout.component.html">
@@ -676,26 +908,26 @@ import { ProfileComponent } from './profile/profile.component';
 import { Component } from '@angular/core';
 
 // заглушки для підсторінок (пізніше заміниш на справжні компоненти)
-@Component({ template: `<h3>📊 Overview works!</h3>` })
+@Component({ selector: 'app-overview', template: `<h3>📊 Overview works!</h3>` })
 class OverviewComponent {}
 
-@Component({ template: `<h3>📂 Documents works!</h3>` })
+@Component({ selector: 'app-documents', template: `<h3>📂 Documents works!</h3>` })
 class DocumentsComponent {}
 
-@Component({ template: `<h3>💰 Finances works!</h3>` })
+@Component({ selector: 'app-finances', template: `<h3>💰 Finances works!</h3>` })
 class FinancesComponent {}
 
-@Component({ template: `<h3>🧾 Invoices works!</h3>` })
+@Component({ selector: 'app-invoices', template: `<h3>🧾 Invoices works!</h3>` })
 class InvoicesComponent {}
 
-@Component({ template: `<h3>📑 Taxes works!</h3>` })
+@Component({ selector: 'app-taxes', template: `<h3>📑 Taxes works!</h3>` })
 class TaxesComponent {}
 
-@Component({ template: `<h3>⚙️ Settings works!</h3>` })
+@Component({ selector: 'app-settings', template: `<h3>⚙️ Settings works!</h3>` })
 class SettingsComponent {}
 
 // вітання прямо у layout (без окремого компонента)
-@Component({ template: `<h3>👋 Ласкаво просимо до кабінету!</h3>` })
+@Component({ selector: 'app-dashboard-welcome', template: `<h3>👋 Ласкаво просимо до кабінету!</h3>` })
 class DashboardWelcomeComponent {}
 
 export const DASHBOARD_ROUTES: Routes = [
@@ -714,87 +946,6 @@ export const DASHBOARD_ROUTES: Routes = [
     ]
   }
 ];
-</file>
-
-<file path="src/app/pages/dashboard/profile/profile.component.html">
-@if (loading) {
-  <div>{{ 'dashboard.loading' | translate }}</div>
-}
-
-@if (error) {
-  <div class="text-danger">{{ error | translate }}</div>
-}
-
-@if (user) {
-  <h3>👤 {{ 'dashboard.userData' | translate }}</h3>
-  <ul class="list-group">
-    <li class="list-group-item"><strong>ID:</strong> {{ user.id }}</li>
-    <li class="list-group-item"><strong>{{ 'dashboard.phone' | translate }}:</strong> {{ user.phone }}</li>
-    <li class="list-group-item"><strong>{{ 'register.firstName' | translate }}:</strong> {{ user.firstName }}</li>
-    <li class="list-group-item"><strong>{{ 'register.lastName' | translate }}:</strong> {{ user.lastName }}</li>
-    <li class="list-group-item"><strong>{{ 'dashboard.status' | translate }}:</strong> {{ user.status }}</li>
-    <li class="list-group-item">
-      <strong>{{ 'dashboard.verified' | translate }}:</strong>
-      {{ user.isVerified ? ('dashboard.yes' | translate) : ('dashboard.no' | translate) }}
-    </li>
-    <li class="list-group-item">
-      <strong>{{ 'dashboard.roles' | translate }}:</strong>
-      @for (role of user.roles; track role) {
-        <span class="badge bg-secondary me-1">{{ role }}</span>
-      }
-    </li>
-  </ul>
-}
-</file>
-
-<file path="src/app/pages/dashboard/profile/profile.component.ts">
-import { Component, inject, OnInit } from '@angular/core';
-import { ApiService } from '../../../core/services/api.service';
-import { TranslatePipe } from '@ngx-translate/core';
-
-interface UserProfile {
-  id: number;
-  phone: string;
-  firstName: string;
-  lastName: string;
-  status: string;
-  isVerified: boolean;
-  roles: string[];
-}
-
-interface ApiResponse<T> {
-  status: number;
-  message: string;
-  data: T;
-}
-
-@Component({
-  selector: 'app-profile',
-  standalone: true,
-  imports: [TranslatePipe],   
-  templateUrl: './profile.component.html',
-  styleUrl: './profile.component.css'
-})
-export class ProfileComponent implements OnInit {
-  private api = inject(ApiService);
-
-  user: UserProfile | null = null;
-  loading = true;
-  error: string | null = null;
-
-  ngOnInit(): void {
-    this.api.get<ApiResponse<UserProfile>>('/user/me').subscribe({
-      next: (res) => {
-        this.user = res.data;
-        this.loading = false;
-      },
-      error: () => {
-        this.error = 'dashboard.error';
-        this.loading = false;
-      }
-    });
-  }
-}
 </file>
 
 <file path="src/app/shared/components/footer/footer.component.html">
@@ -933,234 +1084,83 @@ bootstrapApplication(App, appConfig)
 }
 </file>
 
-<file path="src/app/pages/auth/login/login.component.html">
-<div class="container mt-5">
-  <div class="border p-4 rounded shadow-sm bg-white">
-    <h2 class="mb-4 text-center">{{ 'login.title' | translate }}</h2>
+<file path="src/app/pages/dashboard/profile/profile.component.html">
+@if (loading) {
+  <div>{{ 'dashboard.loading' | translate }}</div>
+}
 
-    <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
-      <div class="mb-3">
-        <label for="phone" class="form-label">{{ 'login.phone' | translate }}</label>
-        <input
-          type="tel"
-          id="phone"
-          name="phone"
-          [(ngModel)]="user.phone"
-          required
-          class="form-control"
-        />
-      </div>
+@if (error) {
+  <div class="text-danger">{{ error | translate }}</div>
+}
 
-      <div class="mb-3">
-        <label for="password" class="form-label">{{ 'login.password' | translate }}</label>
-        <input
-          type="password"
-          id="password"
-          name="password"
-          [(ngModel)]="user.password"
-          required
-          class="form-control"
-        />
-      </div>
-
-      <button type="submit" class="btn btn-primary w-100">
-        {{ 'login.submit' | translate }}
-      </button>
-    </form>
-  </div>
-</div>
+@if (user) {
+  <h3>👤 {{ 'dashboard.userData' | translate }}</h3>
+  <ul class="list-group">
+    <li class="list-group-item"><strong>ID:</strong> {{ user.id }}</li>
+    <li class="list-group-item"><strong>{{ 'dashboard.phone' | translate }}:</strong> {{ user.phone }}</li>
+    <li class="list-group-item"><strong>{{ 'register.firstName' | translate }}:</strong> {{ user.firstName }}</li>
+    <li class="list-group-item"><strong>{{ 'register.lastName' | translate }}:</strong> {{ user.lastName }}</li>
+    <li class="list-group-item"><strong>{{ 'dashboard.status' | translate }}:</strong> {{ user.status }}</li>
+    <li class="list-group-item">
+      <strong>{{ 'dashboard.verified' | translate }}:</strong>
+      {{ user.isVerified ? ('dashboard.yes' | translate) : ('dashboard.no' | translate) }}
+    </li>
+    <li class="list-group-item">
+      <strong>{{ 'dashboard.roles' | translate }}:</strong>
+      @for (role of user.roles; track role) {
+        <span class="badge bg-secondary me-1">{{ role }}</span>
+      }
+    </li>
+  </ul>
+}
 </file>
 
-<file path="src/app/pages/auth/register/register.component.html">
-<div class="container mt-5">
+<file path="src/app/pages/dashboard/profile/profile.component.ts">
+import { Component, inject, OnInit } from '@angular/core';
+import { ApiService } from '../../../core/services/api.service';
+import { TranslatePipe } from '@ngx-translate/core';
 
-  <!-- ======= СТАН 1: Форма реєстрації ======= -->
-  @if (step === 'form') {
-    <div class="border p-4 rounded shadow-sm bg-white">
-      <h2 class="mb-4 text-center">{{ 'register.title' | translate }}</h2>
+interface UserProfile {
+  id: number;
+  phone: string;
+  firstName: string;
+  lastName: string;
+  status: string;
+  isVerified: boolean;
+  roles: string[];
+}
 
-      <form (ngSubmit)="onSubmit()" #registerForm="ngForm">
-        <div class="mb-3">
-          <label for="firstName" class="form-label">{{ 'register.firstName' | translate }}</label>
-          <input
-            type="text"
-            id="firstName"
-            name="firstName"
-            [(ngModel)]="user.firstName"
-            required
-            class="form-control"
-          />
-        </div>
+interface ApiResponse<T> {
+  status: number;
+  message: string;
+  data: T;
+}
 
-        <div class="mb-3">
-          <label for="lastName" class="form-label">{{ 'register.lastName' | translate }}</label>
-          <input
-            type="text"
-            id="lastName"
-            name="lastName"
-            [(ngModel)]="user.lastName"
-            required
-            class="form-control"
-          />
-        </div>
-
-        <div class="mb-3">
-          <label for="phone" class="form-label">{{ 'register.phone' | translate }}</label>
-          <input
-            type="tel"
-            id="phone"
-            name="phone"
-            [(ngModel)]="user.phone"
-            required
-            class="form-control"
-          />
-        </div>
-
-        <div class="mb-3">
-          <label for="password" class="form-label">{{ 'register.password' | translate }}</label>
-          <input
-            type="password"
-            id="password"
-            name="password"
-            [(ngModel)]="user.password"
-            required
-            class="form-control"
-          />
-        </div>
-
-        <button type="submit" class="btn btn-success w-100">
-          {{ 'register.submit' | translate }}
-        </button>
-      </form>
-    </div>
-  }
-
-  <!-- ======= СТАН 2: Модалка OTP ======= -->
-  @if (step === 'otp') {
-    <div class="modal d-block" tabindex="-1">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content shadow">
-          <div class="modal-header">
-            <h5 class="modal-title">{{ 'register.otpTitle' | translate }}</h5>
-            <button type="button" class="btn-close" (click)="onCancelOtp()"></button>
-          </div>
-          <div class="modal-body">
-            <p>{{ 'register.otpInstruction' | translate }}</p>
-
-            <input
-              type="text"
-              class="form-control"
-              [(ngModel)]="enteredCode"
-              [placeholder]="'register.otpPlaceholder' | translate"
-            />
-          </div>
-          <div class="modal-footer">
-            <button class="btn btn-secondary" (click)="onCancelOtp()">
-              {{ 'register.cancel' | translate }}
-            </button>
-            <button class="btn btn-primary" (click)="onVerifyOtp()">
-              {{ 'register.confirm' | translate }}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  }
-
-  <!-- ======= TOAST-повідомлення ======= -->
-  @if (showToast) {
-    <div
-      class="toast align-items-center text-bg-primary border-0 show position-fixed bottom-0 end-0 m-3"
-      role="alert"
-      aria-live="assertive"
-      aria-atomic="true"
-    >
-      <div class="d-flex">
-        <div class="toast-body">
-          {{ toastMessage }}
-        </div>
-        <button
-          type="button"
-          class="btn-close btn-close-white me-2 m-auto"
-          (click)="showToast = false"
-        ></button>
-      </div>
-    </div>
-  }
-</div>
-</file>
-
-<file path="src/app/pages/auth/register/register.component.ts">
-import { Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { AuthService } from '../../../core/services/auth.service';
-import { TranslationService } from '../../../core/services/translation.service';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 @Component({
-  selector: 'app-register',
-  imports: [FormsModule, TranslatePipe],
-  templateUrl: './register.component.html',
-  styleUrl: './register.component.css'
+  selector: 'app-profile',
+  standalone: true,
+  imports: [TranslatePipe],   
+  templateUrl: './profile.component.html',
+  styleUrl: './profile.component.css'
 })
-export class Register {
-  private i18n = inject(TranslationService);
-  private translate = inject(TranslateService);
+export class ProfileComponent implements OnInit {
+  private api = inject(ApiService);
 
-  step: 'form' | 'otp' = 'form';
+  user: UserProfile | null = null;
+  loading = true;
+  error: string | null = null;
 
-  user = {
-    firstName: '',
-    lastName: '',
-    phone: '',
-    password: ''
-  };
-
-  enteredCode: string = '';
-
-  toastMessage: string | null = null;   // повідомлення для тосту
-  showToast = false;                    // прапорець показати/сховати
-
-  constructor(private auth: AuthService, private router: Router) {}
-
-  onSubmit() {
-    this.auth.register(this.user).subscribe({
-      next: () => {
-        this.step = 'otp';
+  ngOnInit(): void {
+    this.api.get<ApiResponse<UserProfile>>('/user/me').subscribe({
+      next: (res) => {
+        this.user = res.data;
+        this.loading = false;
       },
-      error: (err) => {
-        console.error(err);
-        this.showToastMessage(this.translate.instant('register.error'));
+      error: () => {
+        this.error = 'dashboard.error';
+        this.loading = false;
       }
     });
-  }
-
-  onVerifyOtp() {
-    this.auth.verifyOtp({ phone: this.user.phone, code: this.enteredCode }).subscribe({
-      next: () => {
-        this.showToastMessage(this.translate.instant('register.success'));
-        setTimeout(() => this.router.navigate([`${this.i18n.currentLanguage}/auth/login`]), 1500);
-      },
-      error: (err) => {
-        console.error(err);
-        this.showToastMessage(this.translate.instant('register.invalidCode'));
-      }
-    });
-  }
-
-  onCancelOtp() {
-    this.step = 'form';
-    this.enteredCode = '';
-  }
-
-  // 👇 функція для показу Bootstrap-toast
-  private showToastMessage(message: string) {
-    this.toastMessage = message;
-    this.showToast = true;
-    setTimeout(() => {
-      this.showToast = false;
-      this.toastMessage = null;
-    }, 5000); // автоматично зникає через 5 сек
   }
 }
 </file>
@@ -1213,177 +1213,93 @@ footer {
 }
 </file>
 
-<file path="package.json">
-{
-  "name": "frontend",
-  "version": "0.0.0",
-  "scripts": {
-    "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test"
-  },
-  "prettier": {
-    "printWidth": 100,
-    "singleQuote": true,
-    "overrides": [
-      {
-        "files": "*.html",
-        "options": {
-          "parser": "angular"
-        }
-      }
-    ]
-  },
-  "private": true,
-  "dependencies": {
-    "@angular/common": "^20.2.0",
-    "@angular/compiler": "^20.2.0",
-    "@angular/core": "^20.2.0",
-    "@angular/forms": "^20.2.0",
-    "@angular/platform-browser": "^20.2.0",
-    "@angular/router": "^20.2.0",
-    "@ngx-translate/core": "^17.0.0",
-    "@ngx-translate/http-loader": "^17.0.0",
-    "bootstrap": "^5.3.8",
-    "rxjs": "~7.8.0",
-    "tslib": "^2.3.0",
-    "zone.js": "~0.15.0"
-  },
-  "devDependencies": {
-    "@angular/build": "^20.2.1",
-    "@angular/cli": "^20.2.1",
-    "@angular/compiler-cli": "^20.2.0",
-    "@types/jasmine": "~5.1.0",
-    "jasmine-core": "~5.9.0",
-    "karma": "~6.4.0",
-    "karma-chrome-launcher": "~3.2.0",
-    "karma-coverage": "~2.2.0",
-    "karma-jasmine": "~5.1.0",
-    "karma-jasmine-html-reporter": "~2.1.0",
-    "typescript": "~5.9.2"
-  }
-}
-</file>
-
 <file path="src/app/app.html">
 <app-navbar></app-navbar>
 <router-outlet></router-outlet>
 </file>
 
-<file path="src/app/core/services/auth.service.ts">
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
-import { ApiService } from './api.service';
-
-@Injectable({
-  providedIn: 'root'
-})
-export class AuthService {
-  private base = '/auth';
-  private storageKey = 'jwt';
-
-  constructor(private api: ApiService) {}
-
-  // Register
-  register(user: { phone: string; password: string; firstName: string; lastName: string }): Observable<any> {
-    return this.api.post(`${this.base}/register`, user);
-  }
-
-  // Send OTP
-  sendOtp(phone: string): Observable<any> {
-    return this.api.post(`${this.base}/send-otp`, { phone });
-  }
-
-  // Verify OTP
-  verifyOtp(data: { phone: string; code: string }): Observable<any> {
-    return this.api.post(`${this.base}/verify-otp`, data);
-  }
-
-  // Login
-  login(data: { phone: string; password: string }): Observable<{ token: string }> {
-    return this.api.post<{ token: string }>('/auth/login', data).pipe(
-      tap(res => {
-        if (res?.token) {
-          localStorage.setItem(this.storageKey, res.token);
-          console.log('JWT token:', res.token);
-        }
-      })
-    );
-  }
-
-  logout(): void {
-    localStorage.removeItem(this.storageKey);
-  }
-
-  getToken(): string | null {
-    return localStorage.getItem(this.storageKey);
-  }
-
-  isLoggedIn(): boolean {
-    return !!this.getToken();
-  }
-
-  getRoles(): string[] {
-    const token = this.getToken();
-    if (!token) return [];
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1] ?? ''));
-      return Array.isArray(payload?.roles) ? payload.roles : [];
-    } catch {
-      return [];
-    }
-  }
-
-  hasRole(role: string): boolean {
-    return this.getRoles().includes(role);
-  }
-}
-</file>
-
-<file path="src/app/pages/auth/login/login.component.ts">
-import { Component, OnInit, inject } from '@angular/core';
+<file path="src/app/pages/auth/register/register.component.ts">
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-
+import { NgClass } from '@angular/common';
 @Component({
-  selector: 'app-login',
-  standalone: true,
-  imports: [FormsModule, TranslatePipe],
-  templateUrl: './login.component.html',
-  styleUrls: ['./login.component.css']
+  selector: 'app-register',
+  imports: [FormsModule, TranslatePipe, NgClass],
+  templateUrl: './register.component.html',
+  styleUrl: './register.component.css'
 })
-export class LoginComponent implements OnInit {
+export class Register {
   private i18n = inject(TranslationService);
   private translate = inject(TranslateService);
 
+  step: 'form' | 'otp' = 'form';
+
   user = {
+    firstName: '',
+    lastName: '',
     phone: '',
     password: ''
   };
 
+  confirmPassword: string = '';   // нове поле для підтвердження пароля
+  passwordVisible = false;        // прапорець для "ока"
+  confirmPasswordVisible = false; // прапорець для "ока"
+
+  enteredCode: string = '';
+
+  toastMessage: string | null = null;   // повідомлення для тосту
+  showToast = false;                    // прапорець показати/сховати
+
   constructor(private auth: AuthService, private router: Router) {}
 
-  ngOnInit(): void {
-    if (this.auth.isLoggedIn()) {
-      this.router.navigate([`/${this.i18n.currentLanguage}/dashboard`]);
-    }
-  }
-
   onSubmit() {
-    this.auth.login(this.user).subscribe({
+    // перевірка перед відправкою
+    if (this.user.password !== this.confirmPassword) {
+      this.showToastMessage(this.translate.instant('register.passwordsDontMatch'));
+      return;
+    }
+
+    this.auth.register(this.user).subscribe({
       next: () => {
-        this.router.navigate([`${this.i18n.currentLanguage}/dashboard`]);
+        this.step = 'otp';
       },
-      error: () => {
-        alert(this.translate.instant('login.error'));
+      error: (err) => {
+        console.error(err);
+        this.showToastMessage(this.translate.instant('register.error'));
       }
     });
+  }
+
+  onVerifyOtp() {
+    this.auth.verifyOtp({ phone: this.user.phone, code: this.enteredCode }).subscribe({
+      next: () => {
+        this.showToastMessage(this.translate.instant('register.success'));
+        setTimeout(() => this.router.navigate([`${this.i18n.currentLanguage}/auth/login`]), 1500);
+      },
+      error: (err) => {
+        console.error(err);
+        this.showToastMessage(this.translate.instant('register.invalidCode'));
+      }
+    });
+  }
+
+  onCancelOtp() {
+    this.step = 'form';
+    this.enteredCode = '';
+  }
+
+  // 👇 функція для показу Bootstrap-toast
+  private showToastMessage(message: string) {
+    this.toastMessage = message;
+    this.showToast = true;
+    setTimeout(() => {
+      this.showToast = false;
+      this.toastMessage = null;
+    }, 5000); // автоматично зникає через 5 сек
   }
 }
 </file>
@@ -1583,6 +1499,505 @@ export class Navbar {
 }
 </file>
 
+<file path="package.json">
+{
+  "name": "frontend",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "singleQuote": true,
+    "overrides": [
+      {
+        "files": "*.html",
+        "options": {
+          "parser": "angular"
+        }
+      }
+    ]
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/common": "^20.2.0",
+    "@angular/compiler": "^20.2.0",
+    "@angular/core": "^20.2.0",
+    "@angular/forms": "^20.2.0",
+    "@angular/platform-browser": "^20.2.0",
+    "@angular/router": "^20.2.0",
+    "@ngx-translate/core": "^17.0.0",
+    "@ngx-translate/http-loader": "^17.0.0",
+    "bootstrap": "^5.3.8",
+    "bootstrap-icons": "^1.13.1",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "zone.js": "~0.15.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^20.2.1",
+    "@angular/cli": "^20.2.1",
+    "@angular/compiler-cli": "^20.2.0",
+    "@types/jasmine": "~5.1.0",
+    "jasmine-core": "~5.9.0",
+    "karma": "~6.4.0",
+    "karma-chrome-launcher": "~3.2.0",
+    "karma-coverage": "~2.2.0",
+    "karma-jasmine": "~5.1.0",
+    "karma-jasmine-html-reporter": "~2.1.0",
+    "typescript": "~5.9.2"
+  }
+}
+</file>
+
+<file path="src/app/app.config.ts">
+import { ApplicationConfig, 
+        provideBrowserGlobalErrorListeners, 
+        provideZoneChangeDetection,
+        provideAppInitializer,
+        inject } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+import { ConfigService } from './core/services/config.service';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideTranslateService, provideTranslateLoader } from '@ngx-translate/core';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
+import { jwtInterceptor } from './core/interceptors/jwt.interceptor';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideZoneChangeDetection({ eventCoalescing: true }),
+    provideRouter(routes),
+    provideHttpClient(withInterceptors([jwtInterceptor])),
+
+    provideAppInitializer(() => inject(ConfigService).loadConfig()),
+
+    provideTranslateService({
+      loader: provideTranslateHttpLoader({
+        prefix: '/i18n/',
+        suffix: '.json'
+      }),
+      fallbackLang: 'en',
+      lang: 'sk'
+    })
+  ]
+};
+</file>
+
+<file path="src/app/app.ts">
+import { Component, inject, signal } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { LanguageRouteService } from './core/services/language-route.service';
+import { StartupRedirectService } from './core/services/startup-redirect.service';
+import { Navbar } from './shared/components/navbar/navbar.component';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet, Navbar],
+  templateUrl: './app.html',
+  styleUrl: './app.css'
+})
+export class App {
+  protected readonly title = signal('frontend');
+
+  private _langRoute = inject(LanguageRouteService);
+  private _startupRedirect = inject(StartupRedirectService);
+}
+</file>
+
+<file path="src/app/core/services/auth.service.ts">
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
+import { ApiService } from './api.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AuthService {
+  private base = '/auth';
+  private storageKey = 'jwt';
+
+  constructor(private api: ApiService) {}
+
+  // Register
+  register(user: { phone: string; password: string; firstName: string; lastName: string }): Observable<any> {
+    return this.api.post(`${this.base}/register`, user);
+  }
+
+  // Send OTP
+  sendOtp(phone: string): Observable<any> {
+    return this.api.post(`${this.base}/send-otp`, { phone });
+  }
+
+  // Verify OTP
+  verifyOtp(data: { phone: string; code: string }): Observable<any> {
+    return this.api.post(`${this.base}/verify-otp`, data);
+  }
+
+  // Login
+  login(data: { phone: string; password: string }): Observable<{ token: string }> {
+    return this.api.post<{ token: string }>(`${this.base}/login`, data).pipe(
+      tap(res => {
+        if (res?.token) {
+          localStorage.setItem(this.storageKey, res.token);
+          console.log('JWT token:', res.token);
+        }
+      })
+    );
+  }
+
+  forgotPassword(phone: string) {
+    return this.api.post(`${this.base}/forgot-password`, { phone });
+  }
+
+  resetPassword(data: { phone: string; otp: string; newPassword: string }): Observable<any> {
+    return this.api.post(`${this.base}/reset-password`, data);
+  }
+
+  logout(): void {
+    localStorage.removeItem(this.storageKey);
+  }
+
+  getToken(): string | null {
+    return localStorage.getItem(this.storageKey);
+  }
+
+  isLoggedIn(): boolean {
+    return !!this.getToken();
+  }
+
+  getRoles(): string[] {
+    const token = this.getToken();
+    if (!token) return [];
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1] ?? ''));
+      return Array.isArray(payload?.roles) ? payload.roles : [];
+    } catch {
+      return [];
+    }
+  }
+
+  hasRole(role: string): boolean {
+    return this.getRoles().includes(role);
+  }
+}
+</file>
+
+<file path="src/app/pages/auth/login/login.component.html">
+<div class="container mt-5 w-25">
+  <div class="border p-4 rounded shadow-sm bg-white">
+    <h2 class="mb-4 text-center">{{ 'login.title' | translate }}</h2>
+
+    <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+      <div class="mb-3">
+        <label for="phone" class="form-label">{{ 'login.phone' | translate }}</label>
+        <input
+          type="tel"
+          id="phone"
+          name="phone"
+          [(ngModel)]="user.phone"
+          required
+          class="form-control"
+        />
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label">{{ 'login.password' | translate }}</label>
+        <div class="input-group">
+          <input
+            id="password"
+            name="password"
+            [type]="showPassword ? 'text' : 'password'"
+            [(ngModel)]="user.password"
+            required
+            class="form-control"
+            autocomplete="current-password"
+          />
+          <button type="button"
+                  class="btn btn-outline-secondary"
+                  (click)="toggleShowPassword()"
+                  [attr.aria-pressed]="showPassword"
+                  title="Toggle visibility">
+            {{ showPassword ? '🙈' : '👁' }}
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100">
+        {{ 'login.submit' | translate }}
+      </button>
+
+      <!-- посилання "Забули пароль?" -->
+      <div class="text-center mt-2">
+        <a
+          [routerLink]="['/', i18n.currentLanguage, 'auth', 'forgot-password']"
+          class="link-secondary small text-decoration-none"
+        >
+          {{ 'login.forgotPassword' | translate }}
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+</file>
+
+<file path="src/app/pages/auth/login/login.component.ts">
+import { Component, OnInit, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
+import { TranslationService } from '../../../core/services/translation.service';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+
+@Component({
+  selector: 'app-login',
+  standalone: true,
+  imports: [FormsModule, TranslatePipe, RouterLink],
+  templateUrl: './login.component.html',
+  styleUrls: ['./login.component.css']
+})
+export class LoginComponent implements OnInit {
+  public i18n = inject(TranslationService);
+  private translate = inject(TranslateService);
+
+  user = {
+    phone: '',
+    password: ''
+  };
+
+  showPassword =false;
+  toggleShowPassword() { this.showPassword = !this.showPassword; }
+
+  constructor(private auth: AuthService, private router: Router) {}
+
+  ngOnInit(): void {
+    if (this.auth.isLoggedIn()) {
+      this.router.navigate([`/${this.i18n.currentLanguage}/dashboard`]);
+    }
+  }
+
+  onSubmit() {
+    this.auth.login(this.user).subscribe({
+      next: () => {
+        this.router.navigate([`${this.i18n.currentLanguage}/dashboard`]);
+      },
+      error: () => {
+        alert(this.translate.instant('login.error'));
+      }
+    });
+  }
+}
+</file>
+
+<file path="src/app/pages/auth/register/register.component.html">
+<div class="container mt-5">
+
+  <!-- ======= СТАН 1: Форма реєстрації ======= -->
+  @if (step === 'form') {
+    <div class="border p-4 rounded shadow-sm bg-white w-50 mx-auto">
+      <h2 class="mb-4 text-center">{{ 'register.title' | translate }}</h2>
+
+      <form (ngSubmit)="onSubmit()" #registerForm="ngForm">
+        <div class="mb-3">
+          <label for="firstName" class="form-label">{{ 'register.firstName' | translate }}</label>
+          <input
+            type="text"
+            id="firstName"
+            name="firstName"
+            [(ngModel)]="user.firstName"
+            required
+            class="form-control"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label for="lastName" class="form-label">{{ 'register.lastName' | translate }}</label>
+          <input
+            type="text"
+            id="lastName"
+            name="lastName"
+            [(ngModel)]="user.lastName"
+            required
+            class="form-control"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label for="phone" class="form-label">{{ 'register.phone' | translate }}</label>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            [(ngModel)]="user.phone"
+            required
+            class="form-control"
+          />
+        </div>
+
+          <!-- Пароль -->
+      <div class="mb-3 position-relative">
+        <label for="password" class="form-label">{{ 'register.password' | translate }}</label>
+        <input
+          [type]="passwordVisible ? 'text' : 'password'"
+          id="password"
+          name="password"
+          [(ngModel)]="user.password"
+          required
+          class="form-control pe-5"
+        />
+        <i
+          role="button"
+          class="bi position-absolute end-0 me-3"
+          style="top: 72%; transform: translateY(-50%);"
+          [ngClass]="passwordVisible ? 'bi-eye' : 'bi-eye-slash'"
+          (click)="passwordVisible = !passwordVisible"
+        ></i>
+      </div>
+
+
+        <!-- Підтвердження пароля -->
+        <div class="position-relative">
+          <label for="confirmPassword" class="form-label">{{ 'register.confirmPassword' | translate }}</label>
+          <input
+            [type]="confirmPasswordVisible ? 'text' : 'password'"
+            id="confirmPassword"
+            name="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            required
+            class="form-control"
+          />
+          <i
+            role="button"
+            class="bi position-absolute end-0 me-3"
+            style="top: 72%; transform: translateY(-50%);"
+            [ngClass]="confirmPasswordVisible ? 'bi-eye' : 'bi-eye-slash'"
+            (click)="confirmPasswordVisible = !confirmPasswordVisible">
+          </i>
+        </div>
+
+        <!-- Повідомлення про невідповідність -->
+        @if (user.password && confirmPassword && user.password !== confirmPassword) {
+          <div class="text-danger mt-1">
+            {{ 'register.passwordsDontMatch' | translate }}
+          </div>
+        }
+
+
+        <button type="submit" class="mt-4 btn btn-success w-100">
+          {{ 'register.submit' | translate }}
+        </button>
+      </form>
+    </div>
+  }
+
+  <!-- ======= СТАН 2: Модалка OTP ======= -->
+  @if (step === 'otp') {
+    <div class="modal d-block" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow">
+          <div class="modal-header">
+            <h5 class="modal-title">{{ 'register.otpTitle' | translate }}</h5>
+            <button type="button" class="btn-close" (click)="onCancelOtp()"></button>
+          </div>
+          <div class="modal-body">
+            <p>{{ 'register.otpInstruction' | translate }}</p>
+
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="enteredCode"
+              [placeholder]="'register.otpPlaceholder' | translate"
+            />
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" (click)="onCancelOtp()">
+              {{ 'register.cancel' | translate }}
+            </button>
+            <button class="btn btn-primary" (click)="onVerifyOtp()">
+              {{ 'register.confirm' | translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ======= TOAST-повідомлення ======= -->
+  @if (showToast) {
+    <div
+      class="toast align-items-center text-bg-primary border-0 show position-fixed bottom-0 end-0 m-3"
+      role="alert"
+      aria-live="assertive"
+      aria-atomic="true"
+    >
+      <div class="d-flex">
+        <div class="toast-body">
+          {{ toastMessage }}
+        </div>
+        <button
+          type="button"
+          class="btn-close btn-close-white me-2 m-auto"
+          (click)="showToast = false"
+        ></button>
+      </div>
+    </div>
+  }
+</div>
+</file>
+
+<file path="src/app/pages/landing-page/landing-page.html">
+<div class="container py-5">
+
+  <!-- TOP: Logo + Badge + Language Switch -->
+
+  <!-- HERO SECTION -->
+  <section class="text-center mb-5">
+    <h1 class="display-5 fw-bold">{{ 'hero.title' | translate }}</h1>
+    <p class="lead text-muted">
+      {{ 'hero.subtitle' | translate }}
+    </p>
+  </section>
+
+  <!-- ABOUT SECTION -->
+  <section class="service-card shadow-sm bg-white rounded p-4 p-md-5 mb-5 mx-auto text-center">
+    <h2 class="h4 fw-bold mb-4">{{ 'about.title' | translate }}</h2>
+
+    <p class="mb-3">{{ 'about.p1' | translate }}</p>
+    <p class="mb-3">{{ 'about.p2' | translate }}</p>
+    <p class="mb-3">{{ 'about.p3' | translate }}</p>
+    <p class="mb-0">{{ 'about.p4' | translate }}</p>
+  </section>
+
+
+  <!-- FEATURES SECTION -->
+  <section class="text-center mb-5 px-md-5">
+    <h2 class="h4 fw-semibold mb-4">{{ 'features.title' | translate }}</h2>
+    <div class="row justify-content-center g-3">
+      @for (key of ['f1','f2','f3','f4','f5']; track key) {
+        <div class="col-md-4">
+        <div class="feature-box p-3 border rounded shadow-sm h-100">
+          <div class="text-success fs-4 mb-2">✔</div>
+          <p class="m-0">{{ ('features.' + key) | translate }}</p>
+        </div>
+      </div>
+      }      
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="text-center text-muted small">
+    <div>🔒 {{ 'footer.secure' | translate }}</div>
+    <div class="mt-1">© 2025 {{ 'footer.rights' | translate }}</div>
+  </footer>
+</div>
+</file>
+
 <file path="angular.json">
 {
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
@@ -1612,6 +2027,7 @@ export class Navbar {
             ],
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "node_modules/bootstrap-icons/font/bootstrap-icons.css",
               "src/styles.css"
             ],
             "scripts": [
@@ -1682,109 +2098,6 @@ export class Navbar {
 }
 </file>
 
-<file path="src/app/app.config.ts">
-import { ApplicationConfig, 
-        provideBrowserGlobalErrorListeners, 
-        provideZoneChangeDetection,
-        provideAppInitializer,
-        inject } from '@angular/core';
-import { provideRouter } from '@angular/router';
-import { routes } from './app.routes';
-import { ConfigService } from './core/services/config.service';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { provideTranslateService, provideTranslateLoader } from '@ngx-translate/core';
-import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
-import { jwtInterceptor } from './core/interceptors/jwt.interceptor';
-
-export const appConfig: ApplicationConfig = {
-  providers: [
-    provideBrowserGlobalErrorListeners(),
-    provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes),
-    provideHttpClient(withInterceptors([jwtInterceptor])),
-
-    provideAppInitializer(() => inject(ConfigService).loadConfig()),
-
-    provideTranslateService({
-      loader: provideTranslateHttpLoader({
-        prefix: '/i18n/',
-        suffix: '.json'
-      }),
-      fallbackLang: 'en',
-      lang: 'sk'
-    })
-  ]
-};
-</file>
-
-<file path="src/app/app.ts">
-import { Component, inject, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { LanguageRouteService } from './core/services/language-route.service';
-import { StartupRedirectService } from './core/services/startup-redirect.service';
-import { Navbar } from './shared/components/navbar/navbar.component';
-
-@Component({
-  selector: 'app-root',
-  imports: [RouterOutlet, Navbar],
-  templateUrl: './app.html',
-  styleUrl: './app.css'
-})
-export class App {
-  protected readonly title = signal('frontend');
-
-  private _langRoute = inject(LanguageRouteService);
-  private _startupRedirect = inject(StartupRedirectService);
-}
-</file>
-
-<file path="src/app/pages/landing-page/landing-page.html">
-<div class="container py-5">
-
-  <!-- TOP: Logo + Badge + Language Switch -->
-
-  <!-- HERO SECTION -->
-  <section class="text-center mb-5">
-    <h1 class="display-5 fw-bold">{{ 'hero.title' | translate }}</h1>
-    <p class="lead text-muted">
-      {{ 'hero.subtitle' | translate }}
-    </p>
-  </section>
-
-  <!-- ABOUT SECTION -->
-  <section class="service-card shadow-sm bg-white rounded p-4 p-md-5 mb-5 mx-auto text-center">
-    <h2 class="h4 fw-bold mb-4">{{ 'about.title' | translate }}</h2>
-
-    <p class="mb-3">{{ 'about.p1' | translate }}</p>
-    <p class="mb-3">{{ 'about.p2' | translate }}</p>
-    <p class="mb-3">{{ 'about.p3' | translate }}</p>
-    <p class="mb-0">{{ 'about.p4' | translate }}</p>
-  </section>
-
-
-  <!-- FEATURES SECTION -->
-  <section class="text-center mb-5 px-md-5">
-    <h2 class="h4 fw-semibold mb-4">{{ 'features.title' | translate }}</h2>
-    <div class="row justify-content-center g-3">
-      @for (key of ['f1','f2','f3','f4','f5']; track key) {
-        <div class="col-md-4">
-        <div class="feature-box p-3 border rounded shadow-sm h-100">
-          <div class="text-success fs-4 mb-2">✔</div>
-          <p class="m-0">{{ ('features.' + key) | translate }}</p>
-        </div>
-      </div>
-      }      
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="text-center text-muted small">
-    <div>🔒 {{ 'footer.secure' | translate }}</div>
-    <div class="mt-1">© 2025 {{ 'footer.rights' | translate }}</div>
-  </footer>
-</div>
-</file>
-
 <file path="public/i18n/de.json">
 {
   "app": {
@@ -1830,6 +2143,8 @@ export class App {
     "lastName": "Nachname",
     "phone": "Telefon",
     "password": "Passwort",
+    "confirmPassword": "Passwort bestätigen",
+    "passwordsDontMatch": "Passwörter stimmen nicht überein",
     "submit": "Registrieren",
     "otpTitle": "Registrierungsbestätigung",
     "otpInstruction": "Zur Bestätigung der Registrierung geben Sie bitte den Code ein, der an Ihr Telefon gesendet wurde.",
@@ -1845,7 +2160,8 @@ export class App {
     "phone": "Telefon",
     "password": "Passwort",
     "submit": "Anmelden",
-    "error": "Ungültige Telefonnummer oder Passwort!"
+    "error": "Ungültige Telefonnummer oder Passwort!",
+    "forgotPassword": "Passwort vergessen?"
   },
   "navbar": {
     "logout": "Abmelden",
@@ -1883,6 +2199,26 @@ export class App {
       "reports": "Berichte",
       "documents": "Dokumente"
     }
+  },
+  "forgotPassword": {
+    "title": "Passwort zurücksetzen",
+    "instruction": "Geben Sie Ihre Telefonnummer ein und wir senden Ihnen einen Code zum Zurücksetzen.",
+    "phone": "Telefonnummer",
+    "submit": "Code senden",
+    "success": "Falls die Nummer registriert ist, haben wir einen Code gesendet.",
+    "error": "Der Code konnte nicht gesendet werden. Versuchen Sie es später erneut."
+  },
+  "resetPassword": {
+    "title": "Passwort zurücksetzen",
+    "instruction": "Geben Sie den SMS-Code und Ihr neues Passwort ein.",
+    "otp": "Bestätigungscode",
+    "newPassword": "Neues Passwort",
+    "confirmPassword": "Neues Passwort bestätigen",
+    "mismatch": "Passwörter stimmen nicht überein",
+    "submit": "Passwort ändern",
+    "success": "Passwort wurde erfolgreich geändert. Bitte melden Sie sich an.",
+    "error": "Passwort zurücksetzen fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    "errorRequired": "Alle Felder sind erforderlich."
   }
 }
 </file>
@@ -1932,6 +2268,8 @@ export class App {
     "lastName": "Last name",
     "phone": "Phone",
     "password": "Password",
+    "confirmPassword": "Password confirm",
+    "passwordsDontMatch": "Passwords do not match",
     "submit": "Sign up",
     "otpTitle": "Registration confirmation",
     "otpInstruction": "To confirm your registration, please enter the code sent to your phone.",
@@ -1947,7 +2285,8 @@ export class App {
     "phone": "Phone",
     "password": "Password",
     "submit": "Log in",
-    "error": "Invalid phone or password!"
+    "error": "Invalid phone or password!",
+    "forgotPassword": "Forgot password?"
   },
   "navbar": {
     "logout": "Logout",
@@ -1985,6 +2324,26 @@ export class App {
       "reports": "Reports",
       "documents": "Documents"
     }
+  },
+  "forgotPassword": {
+    "title": "Reset your password",
+    "instruction": "Enter your phone number and we will send you a code to reset your password.",
+    "phone": "Phone number",
+    "submit": "Send code",
+    "success": "If the number is registered, we sent a code.",
+    "error": "Failed to send code. Please try again later."
+  },
+  "resetPassword": {
+    "title": "Reset password",
+    "instruction": "Enter the code from SMS and your new password.",
+    "otp": "Verification code",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "mismatch": "Passwords do not match",
+    "submit": "Change password",
+    "success": "Password changed successfully. Please log in.",
+    "error": "Password reset failed. Try again.",
+    "errorRequired": "All fields are required."
   }
 }
 </file>
@@ -2034,6 +2393,8 @@ export class App {
     "lastName": "Priezvisko",
     "phone": "Telefón",
     "password": "Heslo",
+    "confirmPassword": "Heslo potvrdenie",
+    "passwordsDontMatch": "Heslá sa nezhodujú",
     "submit": "Zaregistrovať sa",
     "otpTitle": "Potvrdenie registrácie",
     "otpInstruction": "Na potvrdenie registrácie zadajte kód, ktorý vám bol zaslaný na telefón.",
@@ -2049,7 +2410,8 @@ export class App {
     "phone": "Telefón",
     "password": "Heslo",
     "submit": "Prihlásiť sa",
-    "error": "Nesprávny telefón alebo heslo!"
+    "error": "Nesprávny telefón alebo heslo!",
+    "forgotPassword": "Zabudli ste heslo?"
   },
   "navbar": {
     "logout": "Odhlásiť sa",
@@ -2087,6 +2449,26 @@ export class App {
       "reports": "Výkazy",
       "documents": "Dokumenty"
     }
+  },
+  "forgotPassword": {
+    "title": "Obnovenie hesla",
+    "instruction": "Zadajte svoje telefónne číslo a pošleme vám kód na obnovenie hesla.",
+    "phone": "Telefónne číslo",
+    "submit": "Odoslať kód",
+    "success": "Ak je číslo v systéme, poslali sme vám kód.",
+    "error": "Kód sa nepodarilo odoslať. Skúste neskôr."
+  },
+  "resetPassword": {
+    "title": "Obnovenie hesla",
+    "instruction": "Zadajte kód zo SMS a nové heslo.",
+    "otp": "Overovací kód",
+    "newPassword": "Nové heslo",
+    "confirmPassword": "Potvrďte nové heslo",
+    "mismatch": "Heslá sa nezhodujú",
+    "submit": "Zmeniť heslo",
+    "success": "Heslo bolo úspešne zmenené. Prosím, prihláste sa.",
+    "error": "Obnovenie hesla zlyhalo. Skúste to znova.",
+    "errorRequired": "Všetky polia sú povinné."
   }
 }
 </file>
@@ -2136,6 +2518,8 @@ export class App {
     "lastName": "Прізвище",
     "phone": "Телефон",
     "password": "Пароль",
+    "confirmPassword": "Пароль підтвердження",
+    "passwordsDontMatch": "Паролі не збігаються",
     "submit": "Зареєструватися",
     "otpTitle": "Підтвердження реєстрації",
     "otpInstruction": "Для підтвердження реєстрації введіть код, який надійшов на ваш телефон.",
@@ -2151,7 +2535,8 @@ export class App {
     "phone": "Телефон",
     "password": "Пароль",
     "submit": "Увійти",
-    "error": "Невірний телефон або пароль!"
+    "error": "Невірний телефон або пароль!",
+    "forgotPassword": "Забули пароль?"
   },
   "navbar": {
     "logout": "Вийти",
@@ -2189,6 +2574,26 @@ export class App {
       "reports": "Звіти",
       "documents": "Документи"
     }
+  },
+  "forgotPassword": {
+    "title": "Відновлення пароля",
+    "instruction": "Введіть ваш номер телефону, і ми надішлемо вам код для відновлення пароля.",
+    "phone": "Номер телефону",
+    "submit": "Надіслати код",
+    "success": "Якщо номер є у системі, ми надіслали код.",
+    "error": "Не вдалося надіслати код. Спробуйте пізніше."
+  },
+  "resetPassword": {
+    "title": "Скидання пароля",
+    "instruction": "Введіть код із SMS та новий пароль.",
+    "otp": "Код підтвердження",
+    "newPassword": "Новий пароль",
+    "confirmPassword": "Підтвердіть новий пароль",
+    "mismatch": "Паролі не співпадають",
+    "submit": "Змінити пароль",
+    "success": "Пароль успішно змінено. Будь ласка, увійдіть.",
+    "error": "Не вдалося скинути пароль. Спробуйте ще раз.",
+    "errorRequired": "Усі поля є обов’язковими."
   }
 }
 </file>

@@ -25,14 +25,15 @@ export class ForgotPasswordComponent {
     this.auth.forgotPassword(this.phone).subscribe({
       next: () => {
         this.toastMessage = this.translate.instant('forgotPassword.success');
-        // ✅ після успіху ведемо на reset-password
+        // після успіху ведемо на reset-password
         setTimeout(() => {
           this.router.navigate([`/${this.i18n.currentLanguage}/auth/reset-password`], {
             queryParams: { phone: this.phone }
           });
         }, 1500);
       },
-      error: () => {
+      error: (err) => {
+        console.error('Forgot password error', err);
         this.toastMessage = this.translate.instant('forgotPassword.error');
       }
     });

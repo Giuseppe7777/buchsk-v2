@@ -64,7 +64,7 @@
 
 
         <!-- Підтвердження пароля -->
-        <div class="mb-3 position-relative">
+        <div class="position-relative">
           <label for="confirmPassword" class="form-label">{{ 'register.confirmPassword' | translate }}</label>
           <input
             [type]="confirmPasswordVisible ? 'text' : 'password'"
@@ -85,13 +85,13 @@
 
         <!-- Повідомлення про невідповідність -->
         @if (user.password && confirmPassword && user.password !== confirmPassword) {
-          <div class="text-danger">
+          <div class="text-danger mt-1">
             {{ 'register.passwordsDontMatch' | translate }}
           </div>
         }
 
 
-        <button type="submit" class="btn btn-success w-100">
+        <button type="submit" class="mt-4 btn btn-success w-100">
           {{ 'register.submit' | translate }}
         </button>
       </form>

@@ -98,5 +98,25 @@
       "reports": "Výkazy",
       "documents": "Dokumenty"
     }
+  },
+  "forgotPassword": {
+    "title": "Obnovenie hesla",
+    "instruction": "Zadajte svoje telefónne číslo a pošleme vám kód na obnovenie hesla.",
+    "phone": "Telefónne číslo",
+    "submit": "Odoslať kód",
+    "success": "Ak je číslo v systéme, poslali sme vám kód.",
+    "error": "Kód sa nepodarilo odoslať. Skúste neskôr."
+  },
+  "resetPassword": {
+    "title": "Obnovenie hesla",
+    "instruction": "Zadajte kód zo SMS a nové heslo.",
+    "otp": "Overovací kód",
+    "newPassword": "Nové heslo",
+    "confirmPassword": "Potvrďte nové heslo",
+    "mismatch": "Heslá sa nezhodujú",
+    "submit": "Zmeniť heslo",
+    "success": "Heslo bolo úspešne zmenené. Prosím, prihláste sa.",
+    "error": "Obnovenie hesla zlyhalo. Skúste to znova.",
+    "errorRequired": "Všetky polia sú povinné."
   }
 }

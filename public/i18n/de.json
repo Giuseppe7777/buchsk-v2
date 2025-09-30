@@ -98,5 +98,25 @@
       "reports": "Berichte",
       "documents": "Dokumente"
     }
+  },
+  "forgotPassword": {
+    "title": "Passwort zurücksetzen",
+    "instruction": "Geben Sie Ihre Telefonnummer ein und wir senden Ihnen einen Code zum Zurücksetzen.",
+    "phone": "Telefonnummer",
+    "submit": "Code senden",
+    "success": "Falls die Nummer registriert ist, haben wir einen Code gesendet.",
+    "error": "Der Code konnte nicht gesendet werden. Versuchen Sie es später erneut."
+  },
+  "resetPassword": {
+    "title": "Passwort zurücksetzen",
+    "instruction": "Geben Sie den SMS-Code und Ihr neues Passwort ein.",
+    "otp": "Bestätigungscode",
+    "newPassword": "Neues Passwort",
+    "confirmPassword": "Neues Passwort bestätigen",
+    "mismatch": "Passwörter stimmen nicht überein",
+    "submit": "Passwort ändern",
+    "success": "Passwort wurde erfolgreich geändert. Bitte melden Sie sich an.",
+    "error": "Passwort zurücksetzen fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    "errorRequired": "Alle Felder sind erforderlich."
   }
 }
