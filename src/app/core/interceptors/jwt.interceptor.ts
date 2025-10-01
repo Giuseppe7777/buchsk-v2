@@ -9,17 +9,16 @@ import { throwError } from 'rxjs';
 export const jwtInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, next: HttpHandlerFn) => {
   const auth = inject(AuthService);
   const router = inject(Router);
-
+  
   const token = auth.getToken();
-  let modified = req;
+  const lang = localStorage.getItem('app_language') || 'sk';
 
-  if (token) {
-    modified = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${token}`
-      }
-    });
-  }
+  const modified = req.clone({
+    setHeaders: {
+      ...(token && { Authorization: `Bearer ${token}` }),
+      'Accept-Language': lang
+    }
+  })
 
   return next(modified).pipe(
     catchError((err: unknown) => {

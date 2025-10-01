@@ -74,6 +74,7 @@ src/app/pages/auth/forgot-password/forgot-password.component.html
 src/app/pages/auth/forgot-password/forgot-password.component.ts
 src/app/pages/auth/login/login.component.html
 src/app/pages/auth/login/login.component.ts
+src/app/pages/auth/register/register.component.css
 src/app/pages/auth/register/register.component.html
 src/app/pages/auth/register/register.component.ts
 src/app/pages/auth/reset-password/reset-password.component.html
@@ -90,6 +91,7 @@ src/app/shared/components/footer/footer.component.html
 src/app/shared/components/footer/footer.component.ts
 src/app/shared/components/navbar/navbar.component.html
 src/app/shared/components/navbar/navbar.component.ts
+src/app/shared/validators.ts
 src/index.html
 src/main.ts
 src/styles.css
@@ -100,6 +102,143 @@ tsconfig.spec.json
 
 <files>
 This section contains the contents of the repository's files.
+
+<file path="src/app/shared/validators.ts">
+import { AbstractControl, ValidationErrors, ValidatorFn, FormGroup } from '@angular/forms';
+
+/** =========
+ *  Regex/правила (дзеркалять бекенд)
+ *  ========= */
+export const E164_REGEX = /^\+\d{10,15}$/;                 // phone: +421..., 10–15 цифр
+export const NAME_REGEX = /^[\p{L}\s'-]+$/u;               // літери, пробіли, апостроф, дефіс
+export const OTP_REGEX  = /^\d{5,6}$/;                     // 5 або 6 цифр
+
+/** =========
+ *  Строкові перевірки (зручно для валідації «поза формами»)
+ *  ========= */
+export function validatePhoneStr(v: string | null | undefined): boolean {
+  if (!v) return false;
+  return E164_REGEX.test(v);
+}
+
+export function validateNameStr(v: string | null | undefined): boolean {
+  if (!v) return false;
+  if (v.length < 2 || v.length > 50) return false;
+  return NAME_REGEX.test(v);
+}
+
+export function validateOtpStr(v: string | null | undefined): boolean {
+  if (!v) return false;
+  return OTP_REGEX.test(v);
+}
+
+export function validatePasswordStr(v: string | null | undefined): boolean {
+  if (!v) return false;
+  // Мін 8, одна мала, одна велика, одна цифра, один спецсимвол — як на бекенді
+  const hasMinLen = v.length >= 8;
+  const hasLower  = /[a-z]/.test(v);
+  const hasUpper  = /[A-Z]/.test(v);
+  const hasDigit  = /\d/.test(v);
+  const hasSpec   = /[^A-Za-z0-9]/.test(v);
+  return hasMinLen && hasLower && hasUpper && hasDigit && hasSpec;
+}
+
+/** =========
+ *  Angular ValidatorFn (для Reactive Forms)
+ *  ========= */
+
+/** phone: E.164 */
+export function phoneValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const v = control.value as string;
+    if (!v) return null; // required окремо через Validators.required
+    return E164_REGEX.test(v) ? null : { e164: true };
+  };
+}
+
+/** name: Length 2..50 + pattern */
+export function nameValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const v = (control.value ?? '') as string;
+    if (!v) return null; // required окремо
+    if (v.length < 2) return { nameMin: { requiredMin: 2, actual: v.length } };
+    if (v.length > 50) return { nameMax: { requiredMax: 50, actual: v.length } };
+    if (!NAME_REGEX.test(v)) return { namePattern: true };
+    return null;
+  };
+}
+
+/** otp: /^\d{5,6}$/ */
+export function otpValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const v = control.value as string;
+    if (!v) return null; // required окремо
+    return OTP_REGEX.test(v) ? null : { otpFormat: true };
+  };
+}
+
+/** password complexity */
+export function passwordComplexityValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const v = control.value as string;
+    if (!v) return null; // required окремо
+    const hasMinLen = v.length >= 8;
+    const hasLower  = /[a-z]/.test(v);
+    const hasUpper  = /[A-Z]/.test(v);
+    const hasDigit  = /\d/.test(v);
+    const hasSpec   = /[^A-Za-z0-9]/.test(v);
+
+    const errors: ValidationErrors = {};
+    if (!hasMinLen) errors['passMin'] = { requiredMin: 8, actual: v.length };
+    if (!hasLower)  errors['passLower'] = true;
+    if (!hasUpper)  errors['passUpper'] = true;
+    if (!hasDigit)  errors['passDigit'] = true;
+    if (!hasSpec)   errors['passSpec']  = true;
+
+    return Object.keys(errors).length ? errors : null;
+  };
+}
+
+/** match two fields in a FormGroup (e.g. password & confirmPassword) */
+export function matchFields(field: string, confirmField: string): ValidatorFn {
+  return (group: AbstractControl): ValidationErrors | null => {
+    if (!(group instanceof FormGroup)) return null;
+    const a = group.get(field);
+    const b = group.get(confirmField);
+    if (!a || !b) return null;
+
+    const same = a.value === b.value;
+    if (!same) {
+      b.setErrors({ ...(b.errors || {}), mismatch: true });
+    } else {
+      // знімаємо mismatch, не чіпаючи інші помилки
+      if (b.errors) {
+        const { mismatch, ...rest } = b.errors;
+        b.setErrors(Object.keys(rest).length ? rest : null);
+      }
+    }
+    return null;
+  };
+}
+
+/** =========
+ *  Зручна мапа повідомлень (опційно для шаблонів)
+ *  ========= */
+export const VALIDATION_MESSAGES: Record<string, string> = {
+  required: 'This field is required.',
+  e164: 'Phone must be in E.164 format, e.g. +421xxxxxxxxx.',
+  nameMin: 'Must be at least 2 characters.',
+  nameMax: 'Must be at most 150 characters.',
+  namePattern: "Only letters, spaces, apostrophes and hyphens are allowed.",
+  otpFormat: 'OTP must be 5 or 6 digits.',
+  passMin: 'At least 8 characters.',
+  passLower: 'Needs a lowercase letter.',
+  passUpper: 'Needs an uppercase letter.',
+  passDigit: 'Needs a digit.',
+  passSpec: 'Needs a special character.',
+  mismatch: 'Values do not match.',
+};
+</file>
 
 <file path=".editorconfig">
 # Editor configuration, see https://editorconfig.org
@@ -594,6 +733,8 @@ export class AdminUsersComponent implements OnInit {
     <p class="text-muted text-center">{{ 'resetPassword.instruction' | translate }}</p>
 
     <form (ngSubmit)="onSubmit()">
+
+      <!-- OTP -->
       <div class="mb-3">
         <label for="otp" class="form-label">{{ 'resetPassword.otp' | translate }}</label>
         <input
@@ -601,34 +742,40 @@ export class AdminUsersComponent implements OnInit {
           name="otp"
           type="text"
           [(ngModel)]="otp"
-          required
           class="form-control"
           autocomplete="one-time-code"
         />
+        @if (errorMap['otp']) {
+          <div class="text-danger small mt-1">{{ errorMap['otp'] }}</div>
+        }
       </div>
 
+      <!-- Новий пароль -->
       <div class="mb-3">
         <label for="newPassword" class="form-label">{{ 'resetPassword.newPassword' | translate }}</label>
-          <div class="input-group">
-            <input
-              id="newPassword"
-              name="newPassword"
-              [type]="showNew ? 'text' : 'password'" 
-              [(ngModel)]="newPassword"
-              required
-              class="form-control"
-              autocomplete="new-password"
-            />
-            <button type="button"
-                  class="btn btn-outline-secondary"
-                  (click)="toggleShowNew()"
-                  [attr.aria-pressed]="showNew"
-                  title="Toggle visibility">
+        <div class="input-group">
+          <input
+            id="newPassword"
+            name="newPassword"
+            [type]="showNew ? 'text' : 'password'"
+            [(ngModel)]="newPassword"
+            class="form-control"
+            autocomplete="new-password"
+          />
+          <button type="button"
+                class="btn btn-outline-secondary"
+                (click)="toggleShowNew()"
+                [attr.aria-pressed]="showNew"
+                title="Toggle visibility">
             {{ showNew ? '🙈' : '👁' }}
-            </button>
-          </div>
+          </button>
+        </div>
+        @if (errorMap['newPassword']) {
+          <div class="text-danger small mt-1">{{ errorMap['newPassword'] }}</div>
+        }
       </div>
 
+      <!-- Підтвердження пароля -->
       <div class="mb-3">
         <label for="confirmPassword" class="form-label">{{ 'resetPassword.confirmPassword' | translate }}</label>
         <div class="input-group">
@@ -637,7 +784,6 @@ export class AdminUsersComponent implements OnInit {
             name="confirmPassword"
             [type]="showConfirm ? 'text' : 'password'"
             [(ngModel)]="confirmPassword"
-            required
             class="form-control"
             autocomplete="new-password"
           />
@@ -646,16 +792,16 @@ export class AdminUsersComponent implements OnInit {
                 (click)="toggleShowConfirm()"
                 [attr.aria-pressed]="showConfirm"
                 title="Toggle visibility">
-          {{ showConfirm ? '🙈' : '👁' }}
+            {{ showConfirm ? '🙈' : '👁' }}
           </button>
         </div>
-        @if (confirmPassword && newPassword && confirmPassword !== newPassword) {
-          <small class="text-danger">{{ 'resetPassword.mismatch' | translate }}</small>
+        @if (errorMap['confirmPassword']) {
+          <div class="text-danger small mt-1">{{ errorMap['confirmPassword'] }}</div>
         }
       </div>
 
-      <button type="submit" class="btn btn-primary w-100"
-              [disabled]="!otp || !newPassword || !confirmPassword || newPassword !== confirmPassword">
+      <!-- Кнопка -->
+      <button type="submit" class="btn btn-primary w-100">
         {{ 'resetPassword.submit' | translate }}
       </button>
     </form>
@@ -665,79 +811,6 @@ export class AdminUsersComponent implements OnInit {
     }
   </div>
 </div>
-</file>
-
-<file path="src/app/pages/auth/reset-password/reset-password.component.ts">
-import { Component, OnInit, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { AuthService } from '../../../core/services/auth.service';
-import { TranslationService } from '../../../core/services/translation.service';
-
-@Component({
-  selector: 'app-reset-password',
-  standalone: true,
-  imports: [FormsModule, TranslatePipe],
-  templateUrl: './reset-password.component.html',
-  styleUrls: ['./reset-password.component.css']
-})
-export class ResetPasswordComponent implements OnInit {
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
-  private translate = inject(TranslateService);
-  private auth = inject(AuthService);
-  public i18n = inject(TranslationService);
-
-  phone = '';
-  otp = '';
-  newPassword = '';
-  confirmPassword = '';
-  toastMessage: string | null = null;
-
-  showNew = false;
-  showConfirm = false;
-
-  toggleShowNew() { this.showNew = !this.showNew };
-  toggleShowConfirm() { this.showConfirm = !this.showConfirm }
-
-  ngOnInit(): void {
-    this.route.queryParamMap.subscribe(params => {
-      this.phone = params.get('phone') ?? '';
-    });
-  }
-
-  onSubmit() {
-    if (!this.phone || !this.otp || !this.newPassword || !this.confirmPassword) {
-      this.toastMessage = this.translate.instant('resetPassword.errorRequired');
-      return;
-    }
-
-    if (this.newPassword !== this.confirmPassword) {
-      this.toastMessage = this.translate.instant('resetPassword.mismatch');
-      return;
-    }
-
-    this.auth.resetPassword({
-      phone: this.phone,
-      otp: this.otp,
-      newPassword: this.newPassword
-    }).subscribe({
-      next: () => {
-        this.toastMessage = this.translate.instant('resetPassword.success');
-        // невелика пауза, потім редірект на логін
-        setTimeout(() => {
-          this.router.navigate([`/${this.i18n.currentLanguage}/auth/login`]);
-        }, 1500);
-      },
-      error: (err) => {
-        console.error('Reset password error', err);
-        this.toastMessage = this.translate.instant('resetPassword.error');
-      }
-    });
-  }
-
-}
 </file>
 
 <file path="src/app/pages/dashboard/dashboard-layout/dashboard-layout.component.html">
@@ -951,21 +1024,6 @@ bootstrapApplication(App, appConfig)
 }
 </file>
 
-<file path="src/app/pages/auth/auth.routes.ts">
-import { Routes } from '@angular/router';
-import { Register } from './register/register.component';
-import { LoginComponent } from './login/login.component';
-import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
-import { ResetPasswordComponent } from './reset-password/reset-password.component';
-
-export const AUTH_ROUTES: Routes = [
-  { path: 'register', component: Register },
-  { path: 'login', component: LoginComponent },
-  { path: 'forgot-password', component: ForgotPasswordComponent },
-  { path: 'reset-password', component: ResetPasswordComponent }
-];
-</file>
-
 <file path="src/app/pages/auth/forgot-password/forgot-password.component.html">
 <div class="container mt-5">
   <div class="mx-auto" style="max-width: 350px;">
@@ -997,44 +1055,100 @@ export const AUTH_ROUTES: Routes = [
 </div>
 </file>
 
-<file path="src/app/pages/auth/forgot-password/forgot-password.component.ts">
-import { Component, inject } from '@angular/core';
+<file path="src/app/pages/auth/register/register.component.css">
+.eye-icon {
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  font-size: 1.2rem;
+  color: #666;
+}
+
+.eye-icon:hover {
+  color: #000;
+}
+</file>
+
+<file path="src/app/pages/auth/reset-password/reset-password.component.ts">
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { TranslationService } from '../../../core/services/translation.service';
+import { validateOtpStr, validatePasswordStr } from '../../../shared/validators';
 
 @Component({
-  selector: 'app-forgot-password',
+  selector: 'app-reset-password',
   standalone: true,
   imports: [FormsModule, TranslatePipe],
-  templateUrl: './forgot-password.component.html',
-  styleUrls: ['./forgot-password.component.css']
+  templateUrl: './reset-password.component.html',
+  styleUrls: ['./reset-password.component.css']
 })
-export class ForgotPasswordComponent {
-  private auth = inject(AuthService);
+export class ResetPasswordComponent implements OnInit {
+  private route = inject(ActivatedRoute);
   private router = inject(Router);
   private translate = inject(TranslateService);
+  private auth = inject(AuthService);
   public i18n = inject(TranslationService);
 
-  phone: string = '';
+  phone = '';
+  otp = '';
+  newPassword = '';
+  confirmPassword = '';
+
+  showNew = false;
+  showConfirm = false;
+
+  errorMap: { [key: string]: string } = {};
   toastMessage: string | null = null;
 
+  toggleShowNew() { this.showNew = !this.showNew };
+  toggleShowConfirm() { this.showConfirm = !this.showConfirm }
+
+  ngOnInit(): void {
+    this.route.queryParamMap.subscribe(params => {
+      this.phone = params.get('phone') ?? '';
+    });
+  }
+
   onSubmit() {
-    this.auth.forgotPassword(this.phone).subscribe({
+    this.errorMap = {};
+
+    // ✅ OTP
+    if (!validateOtpStr(this.otp)) {
+      this.errorMap['otp'] = this.translate.instant('errors.invalid.otp');
+      return;
+    }
+
+    // ✅ Password complexity
+    if (!validatePasswordStr(this.newPassword)) {
+      this.errorMap['newPassword'] = this.translate.instant('errors.password.weak');
+      return;
+    }
+
+    // ✅ Confirm password match
+    if (this.newPassword !== this.confirmPassword) {
+      this.errorMap['confirmPassword'] = this.translate.instant('errors.password.mismatch');
+      return;
+    }
+
+    // Надсилаємо на бекенд
+    this.auth.resetPassword({
+      phone: this.phone, // з query params
+      otp: this.otp,
+      newPassword: this.newPassword
+    }).subscribe({
       next: () => {
-        this.toastMessage = this.translate.instant('forgotPassword.success');
-        // після успіху ведемо на reset-password
+        this.toastMessage = this.translate.instant('resetPassword.success');
         setTimeout(() => {
-          this.router.navigate([`/${this.i18n.currentLanguage}/auth/reset-password`], {
-            queryParams: { phone: this.phone }
-          });
+          this.router.navigate([`/${this.i18n.currentLanguage}/auth/login`]);
         }, 4000);
       },
       error: (err) => {
-        console.error('Forgot password error', err);
-        this.toastMessage = this.translate.instant('forgotPassword.error');
+        console.error('Reset password error', err);
+        this.errorMap = err?.error?.errors ?? {};
+        this.toastMessage = this.translate.instant('resetPassword.error');
       }
     });
   }
@@ -1222,88 +1336,61 @@ footer {
 <router-outlet></router-outlet>
 </file>
 
-<file path="src/app/pages/auth/register/register.component.ts">
+<file path="src/app/pages/auth/auth.routes.ts">
+import { Routes } from '@angular/router';
+import { RegisterComponent } from './register/register.component';
+import { LoginComponent } from './login/login.component';
+import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
+import { ResetPasswordComponent } from './reset-password/reset-password.component';
+
+export const AUTH_ROUTES: Routes = [
+  { path: 'register', component: RegisterComponent },
+  { path: 'login', component: LoginComponent },
+  { path: 'forgot-password', component: ForgotPasswordComponent },
+  { path: 'reset-password', component: ResetPasswordComponent }
+];
+</file>
+
+<file path="src/app/pages/auth/forgot-password/forgot-password.component.ts">
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../../core/services/auth.service';
 import { TranslationService } from '../../../core/services/translation.service';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { NgClass } from '@angular/common';
+
 @Component({
-  selector: 'app-register',
-  imports: [FormsModule, TranslatePipe, NgClass],
-  templateUrl: './register.component.html',
-  styleUrl: './register.component.css'
+  selector: 'app-forgot-password',
+  standalone: true,
+  imports: [FormsModule, TranslatePipe],
+  templateUrl: './forgot-password.component.html',
+  styleUrls: ['./forgot-password.component.css']
 })
-export class Register {
-  private i18n = inject(TranslationService);
+export class ForgotPasswordComponent {
+  private auth = inject(AuthService);
+  private router = inject(Router);
   private translate = inject(TranslateService);
+  public i18n = inject(TranslationService);
 
-  step: 'form' | 'otp' = 'form';
-
-  user = {
-    firstName: '',
-    lastName: '',
-    phone: '',
-    password: ''
-  };
-
-  confirmPassword: string = '';   // нове поле для підтвердження пароля
-  passwordVisible = false;        // прапорець для "ока"
-  confirmPasswordVisible = false; // прапорець для "ока"
-
-  enteredCode: string = '';
-
-  toastMessage: string | null = null;   // повідомлення для тосту
-  showToast = false;                    // прапорець показати/сховати
-
-  constructor(private auth: AuthService, private router: Router) {}
+  phone: string = '';
+  toastMessage: string | null = null;
 
   onSubmit() {
-    // перевірка перед відправкою
-    if (this.user.password !== this.confirmPassword) {
-      this.showToastMessage(this.translate.instant('register.passwordsDontMatch'));
-      return;
-    }
-
-    this.auth.register(this.user).subscribe({
+    this.auth.forgotPassword(this.phone).subscribe({
       next: () => {
-        this.step = 'otp';
+        this.toastMessage = this.translate.instant('forgotPassword.success');
+        // після успіху ведемо на reset-password
+        setTimeout(() => {
+          this.router.navigate([`/${this.i18n.currentLanguage}/auth/reset-password`], {
+            queryParams: { phone: this.phone }
+          });
+        }, 4000);
       },
       error: (err) => {
-        console.error(err);
-        this.showToastMessage(this.translate.instant('register.error'));
+        console.error('Forgot password error', err);
+        this.toastMessage = this.translate.instant('forgotPassword.error');
       }
     });
-  }
-
-  onVerifyOtp() {
-    this.auth.verifyOtp({ phone: this.user.phone, code: this.enteredCode }).subscribe({
-      next: () => {
-        this.showToastMessage(this.translate.instant('register.success'));
-        setTimeout(() => this.router.navigate([`${this.i18n.currentLanguage}/auth/login`]), 1500);
-      },
-      error: (err) => {
-        console.error(err);
-        this.showToastMessage(this.translate.instant('register.invalidCode'));
-      }
-    });
-  }
-
-  onCancelOtp() {
-    this.step = 'form';
-    this.enteredCode = '';
-  }
-
-  // 👇 функція для показу Bootstrap-toast
-  private showToastMessage(message: string) {
-    this.toastMessage = message;
-    this.showToast = true;
-    setTimeout(() => {
-      this.showToast = false;
-      this.toastMessage = null;
-    }, 5000); // автоматично зникає через 5 сек
   }
 }
 </file>
@@ -1611,6 +1698,120 @@ export class App {
 
   private _langRoute = inject(LanguageRouteService);
   private _startupRedirect = inject(StartupRedirectService);
+}
+</file>
+
+<file path="src/app/pages/auth/register/register.component.ts">
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
+import { TranslationService } from '../../../core/services/translation.service';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { NgClass } from '@angular/common';
+import { validatePhoneStr, validateNameStr, validatePasswordStr } from '../../../shared/validators';
+
+@Component({
+  selector: 'app-register',
+  imports: [FormsModule, TranslatePipe, NgClass],
+  templateUrl: './register.component.html',
+  styleUrl: './register.component.css'
+})
+export class RegisterComponent {
+  private i18n = inject(TranslationService);
+  private translate = inject(TranslateService);
+
+
+  step: 'form' | 'otp' = 'form';
+
+  user = {
+    firstName: '',
+    lastName: '',
+    phone: '',
+    password: ''
+  };
+
+  confirmPassword: string = '';   // нове поле для підтвердження пароля
+  passwordVisible = false;        // прапорець для "ока"
+  confirmPasswordVisible = false; // прапорець для "ока"
+
+  enteredCode: string = '';
+
+  toastMessage: string | null = null;   // повідомлення для тосту
+  showToast = false;                    // прапорець показати/сховати
+  errorMap: { [key: string]: string } = {};
+
+  constructor(private auth: AuthService, private router: Router) {}
+
+    onSubmit() {
+    this.errorMap = {};
+
+    if (!validateNameStr(this.user.firstName)) {
+      this.errorMap = { firstName: this.translate.instant('errors.invalid.firstName') };
+      return;
+    }
+
+    if (!validateNameStr(this.user.lastName)) {
+      this.errorMap = { lastName: this.translate.instant('errors.invalid.lastName') };
+      return;
+    }
+
+    if (!validatePhoneStr(this.user.phone)) {
+      this.errorMap = { phone: this.translate.instant('errors.invalid.phone') };
+      return;
+    }
+
+    if (!validatePasswordStr(this.user.password)) {
+      this.errorMap = { password: this.translate.instant('errors.password.weak') };
+      return;
+    }
+
+    if (this.user.password !== this.confirmPassword) {
+      this.errorMap = { password: this.translate.instant('errors.password.mismatch') };
+      return;
+    }
+
+    // Якщо все ок – йдемо на бекенд
+    this.auth.register(this.user).subscribe({
+      next: () => {
+        this.step = 'otp';
+      },
+      error: (err) => {
+        // якщо бекенд повернув errors
+        this.errorMap = err?.error?.errors ?? {};
+        this.showToastMessage(this.translate.instant('register.error'));
+      }
+    });
+  }
+
+
+  onVerifyOtp() {
+    this.auth.verifyOtp({ phone: this.user.phone, code: this.enteredCode }).subscribe({
+      next: () => {
+        this.showToastMessage(this.translate.instant('register.success'));
+        setTimeout(() => this.router.navigate([`${this.i18n.currentLanguage}/auth/login`]), 1500);
+      },
+      error: (err) => {
+        this.errorMap = err?.error?.errors ?? {};
+        this.showToastMessage(this.translate.instant('register.invalidCode'));
+      }
+    });
+  }
+
+  onCancelOtp() {
+    this.step = 'form';
+    this.enteredCode = '';
+  }
+
+  // 👇 функція для показу Bootstrap-toast
+  private showToastMessage(message: string) {
+    this.toastMessage = message;
+    this.showToast = true;
+    setTimeout(() => {
+      this.showToast = false;
+      this.toastMessage = null;
+    }, 5000); // автоматично зникає через 5 сек
+  }
 }
 </file>
 
@@ -1955,6 +2156,8 @@ export class LoginComponent implements OnInit {
       <h2 class="mb-4 text-center">{{ 'register.title' | translate }}</h2>
 
       <form (ngSubmit)="onSubmit()" #registerForm="ngForm">
+
+        <!-- Імʼя -->
         <div class="mb-3">
           <label for="firstName" class="form-label">{{ 'register.firstName' | translate }}</label>
           <input
@@ -1962,11 +2165,14 @@ export class LoginComponent implements OnInit {
             id="firstName"
             name="firstName"
             [(ngModel)]="user.firstName"
-            required
             class="form-control"
           />
+          @if (errorMap['firstName']) {
+            <div class="text-danger small mt-1">{{ errorMap['firstName'] }}</div>
+          }
         </div>
 
+        <!-- Прізвище -->
         <div class="mb-3">
           <label for="lastName" class="form-label">{{ 'register.lastName' | translate }}</label>
           <input
@@ -1974,11 +2180,15 @@ export class LoginComponent implements OnInit {
             id="lastName"
             name="lastName"
             [(ngModel)]="user.lastName"
-            required
+            
             class="form-control"
           />
+          @if (errorMap['lastName']) {
+            <div class="text-danger small mt-1">{{ errorMap['lastName'] }}</div>
+          }
         </div>
 
+        <!-- Телефон -->
         <div class="mb-3">
           <label for="phone" class="form-label">{{ 'register.phone' | translate }}</label>
           <input
@@ -1986,60 +2196,90 @@ export class LoginComponent implements OnInit {
             id="phone"
             name="phone"
             [(ngModel)]="user.phone"
-            required
+            
             class="form-control"
           />
+          @if (errorMap['phone']) {
+            <div class="text-danger small mt-1">{{ errorMap['phone'] }}</div>
+          }
         </div>
 
-          <!-- Пароль -->
-      <div class="mb-3 position-relative">
-        <label for="password" class="form-label">{{ 'register.password' | translate }}</label>
-        <input
-          [type]="passwordVisible ? 'text' : 'password'"
-          id="password"
-          name="password"
-          [(ngModel)]="user.password"
-          required
-          class="form-control pe-5"
-        />
-        <i
-          role="button"
-          class="bi position-absolute end-0 me-3"
-          style="top: 72%; transform: translateY(-50%);"
-          [ngClass]="passwordVisible ? 'bi-eye-slash' : 'bi-eye'"
-          (click)="passwordVisible = !passwordVisible"
-        ></i>
-      </div>
-
-
-        <!-- Підтвердження пароля -->
-        <div class="position-relative">
-          <label for="confirmPassword" class="form-label">{{ 'register.confirmPassword' | translate }}</label>
-          <input
-            [type]="confirmPasswordVisible ? 'text' : 'password'"
-            id="confirmPassword"
-            name="confirmPassword"
-            [(ngModel)]="confirmPassword"
-            required
-            class="form-control"
-          />
-          <i
-            role="button"
-            class="bi position-absolute end-0 me-3"
-            style="top: 72%; transform: translateY(-50%);"
-            [ngClass]="confirmPasswordVisible ? 'bi-eye-slash' : 'bi-eye'"
-            (click)="confirmPasswordVisible = !confirmPasswordVisible">
-          </i>
-        </div>
-
-        <!-- Повідомлення про невідповідність -->
-        @if (user.password && confirmPassword && user.password !== confirmPassword) {
-          <div class="text-danger mt-1">
-            {{ 'register.passwordsDontMatch' | translate }}
+                <!-- Пароль -->
+        <div class="mb-3">
+          <label for="password" class="form-label">{{ 'register.password' | translate }}</label>
+          <div class="input-group">
+            <input
+              [type]="passwordVisible ? 'text' : 'password'"
+              id="password"
+              name="password"
+              [(ngModel)]="user.password"
+              required
+              class="form-control"
+            />
+            <span
+              class="input-group-text bg-white border-0"
+              style="cursor: pointer;"
+              (click)="passwordVisible = !passwordVisible"
+            >
+              <i [ngClass]="passwordVisible ? 'bi-eye-slash' : 'bi-eye'"></i>
+            </span>
           </div>
-        }
 
+          @if (errorMap['password']) {
+            <div class="text-danger small mt-1">{{ errorMap['password'] }}</div>
+          }
 
+          <!-- Кнопка для правил -->
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm rounded-pill mt-2"
+            data-bs-toggle="collapse"
+            data-bs-target="#passwordRules"
+            aria-expanded="false"
+            aria-controls="passwordRules"
+          >
+            {{ 'register.showRules' | translate }}
+          </button>
+          <div class="collapse mt-2" id="passwordRules">
+            <ul class="list-unstyled small text-muted fst-italic mb-0">
+              <li>{{ 'password.hint.length8' | translate }}</li>
+              <li>{{ 'password.hint.upper'   | translate }}</li>
+              <li>{{ 'password.hint.lower'   | translate }}</li>
+              <li>{{ 'password.hint.digit'   | translate }}</li>
+              <li>{{ 'password.hint.special' | translate }}</li>
+            </ul>
+          </div>
+        </div>
+
+                <!-- Підтвердження пароля -->
+        <div class="mb-3">
+          <label for="confirmPassword" class="form-label">{{ 'register.confirmPassword' | translate }}</label>
+          <div class="input-group">
+            <input
+              [type]="confirmPasswordVisible ? 'text' : 'password'"
+              id="confirmPassword"
+              name="confirmPassword"
+              [(ngModel)]="confirmPassword"
+              required
+              class="form-control"
+            />
+            <span
+              class="input-group-text bg-white border-0"
+              style="cursor: pointer;"
+              (click)="confirmPasswordVisible = !confirmPasswordVisible"
+            >
+              <i [ngClass]="confirmPasswordVisible ? 'bi-eye-slash' : 'bi-eye'"></i>
+            </span>
+          </div>
+
+          @if (user.password && confirmPassword && user.password !== confirmPassword) {
+            <div class="text-danger small mt-1">
+              {{ 'register.passwordsDontMatch' | translate }}
+            </div>
+          }
+        </div>
+
+        <!-- Кнопка -->
         <button type="submit" class="mt-4 btn btn-success w-100">
           {{ 'register.submit' | translate }}
         </button>
@@ -2058,7 +2298,6 @@ export class LoginComponent implements OnInit {
           </div>
           <div class="modal-body">
             <p>{{ 'register.otpInstruction' | translate }}</p>
-
             <input
               type="text"
               class="form-control"
@@ -2194,7 +2433,8 @@ export const routes: Routes = [
     "confirm": "Bestätigen",
     "error": "Fehler bei der Registrierung",
     "success": "Ihre Nummer wurde bestätigt! Ihr Konto wurde erstellt.",
-    "invalidCode": "Ungültiger Bestätigungscode!"
+    "invalidCode": "Ungültiger Bestätigungscode!",
+    "showRules": "Passwortregeln anzeigen"
   },
   "login": {
     "title": "Anmelden",
@@ -2255,11 +2495,38 @@ export const routes: Routes = [
     "otp": "Bestätigungscode",
     "newPassword": "Neues Passwort",
     "confirmPassword": "Neues Passwort bestätigen",
-    "mismatch": "Passwörter stimmen nicht überein",
     "submit": "Passwort ändern",
     "success": "Passwort wurde erfolgreich geändert. Bitte melden Sie sich an.",
-    "error": "Passwort zurücksetzen fehlgeschlagen. Bitte versuchen Sie es erneut.",
-    "errorRequired": "Alle Felder sind erforderlich."
+    "error": "Zurücksetzen des Passworts fehlgeschlagen. Bitte erneut versuchen.",
+    "errorRequired": "Alle Felder sind erforderlich.",
+    "mismatch": "Passwörter stimmen nicht überein."
+  },
+  "hint": {
+    "firstName": "Geben Sie Ihren Vornamen ein",
+    "lastName": "Geben Sie Ihren Nachnamen ein",
+    "phone": "Telefonnummer im internationalen Format eingeben",
+    "confirmPassword": "Wiederholen Sie das Passwort zur Bestätigung"
+  },
+  "password": {
+    "hint": {
+      "length8": "Mindestens 8 Zeichen",
+      "upper": "Mindestens ein Großbuchstabe (A–Z)",
+      "lower": "Mindestens ein Kleinbuchstabe (a–z)",
+      "digit": "Mindestens eine Zahl (0–9)",
+      "special": "Mindestens ein Sonderzeichen (.,!@#$%^&*)"
+    }
+  },
+  "errors": {
+    "invalid": {
+      "firstName": "Der Vorname muss zwischen 2 und 50 Zeichen lang sein und darf nur Buchstaben, Leerzeichen, Apostrophe oder Bindestriche enthalten.",
+      "lastName": "Der Nachname muss zwischen 2 und 50 Zeichen lang sein und darf nur Buchstaben, Leerzeichen, Apostrophe oder Bindestriche enthalten.",
+      "phone": "Die Telefonnummer muss im internationalen Format angegeben werden, z. B. +421xxxxxxxxx.",
+      "password": "Das Passwort muss mindestens 8 Zeichen lang sein und einen Großbuchstaben, einen Kleinbuchstaben, eine Ziffer und ein Sonderzeichen enthalten."
+    },
+    "password": {
+      "mismatch": "Die Passwörter stimmen nicht überein.",
+      "weak": "Das Passwort ist zu schwach."
+    }
   }
 }
 </file>
@@ -2319,7 +2586,8 @@ export const routes: Routes = [
     "confirm": "Confirm",
     "error": "Registration error",
     "success": "Your number has been verified! Your account has been created.",
-    "invalidCode": "Invalid confirmation code!"
+    "invalidCode": "Invalid confirmation code!",
+    "showRules": "Show password rules"
   },
   "login": {
     "title": "Log in",
@@ -2376,15 +2644,42 @@ export const routes: Routes = [
   },
   "resetPassword": {
     "title": "Reset password",
-    "instruction": "Enter the code from SMS and your new password.",
+    "instruction": "Enter the SMS code and your new password.",
     "otp": "Verification code",
     "newPassword": "New password",
     "confirmPassword": "Confirm new password",
-    "mismatch": "Passwords do not match",
     "submit": "Change password",
     "success": "Password changed successfully. Please log in.",
     "error": "Password reset failed. Try again.",
-    "errorRequired": "All fields are required."
+    "errorRequired": "All fields are required.",
+    "mismatch": "Passwords do not match."
+  },
+  "hint": {
+    "firstName": "Enter your first name",
+    "lastName": "Enter your last name",
+    "phone": "Enter your phone number in international format",
+    "confirmPassword": "Repeat the password to confirm"
+  },
+  "password": {
+    "hint": {
+      "length8": "At least 8 characters",
+      "upper": "At least one uppercase letter (A–Z)",
+      "lower": "At least one lowercase letter (a–z)",
+      "digit": "At least one digit (0–9)",
+      "special": "At least one special character (.,!@#$%^&*)"
+    }
+  },
+  "errors": {
+    "invalid": {
+      "firstName": "First name must be 2 to 50 characters long and may only contain letters, spaces, apostrophes, or hyphens.",
+      "lastName": "Last name must be 2 to 50 characters long and may only contain letters, spaces, apostrophes, or hyphens.",
+      "phone": "Phone number must be in international format, e.g. +421xxxxxxxxx.",
+      "password": "Password must be at least 8 characters long and include uppercase, lowercase, digit, and special character."
+    },
+    "password": {
+      "mismatch": "Passwords do not match.",
+      "weak": "Password is too weak."
+    }
   }
 }
 </file>
@@ -2444,7 +2739,8 @@ export const routes: Routes = [
     "confirm": "Potvrdiť",
     "error": "Chyba pri registrácii",
     "success": "Vaše číslo bolo potvrdené! Váš účet bol vytvorený.",
-    "invalidCode": "Nesprávny potvrdzovací kód!"
+    "invalidCode": "Nesprávny potvrdzovací kód!",
+    "showRules": "Zobraziť pravidlá hesla"
   },
   "login": {
     "title": "Prihlásenie",
@@ -2501,15 +2797,42 @@ export const routes: Routes = [
   },
   "resetPassword": {
     "title": "Obnovenie hesla",
-    "instruction": "Zadajte kód zo SMS a nové heslo.",
+    "instruction": "Zadajte SMS kód a nové heslo.",
     "otp": "Overovací kód",
     "newPassword": "Nové heslo",
-    "confirmPassword": "Potvrďte nové heslo",
-    "mismatch": "Heslá sa nezhodujú",
+    "confirmPassword": "Potvrdenie hesla",
     "submit": "Zmeniť heslo",
-    "success": "Heslo bolo úspešne zmenené. Prosím, prihláste sa.",
-    "error": "Obnovenie hesla zlyhalo. Skúste to znova.",
-    "errorRequired": "Všetky polia sú povinné."
+    "success": "Heslo bolo úspešne zmenené. Prihláste sa, prosím.",
+    "error": "Obnovenie hesla zlyhalo. Skúste znova.",
+    "errorRequired": "Všetky polia sú povinné.",
+    "mismatch": "Heslá sa nezhodujú."
+  },
+  "hint": {
+    "firstName": "Zadajte svoje meno",
+    "lastName": "Zadajte svoje priezvisko",
+    "phone": "Zadajte telefónne číslo v medzinárodnom formáte",
+    "confirmPassword": "Zopakujte heslo pre potvrdenie"
+  },
+  "password": {
+    "hint": {
+      "length8": "Aspoň 8 znakov",
+      "upper": "Aspoň jedno veľké písmeno (A–Z)",
+      "lower": "Aspoň jedno malé písmeno (a–z)",
+      "digit": "Aspoň jedna číslica (0–9)",
+      "special": "Aspoň jeden špeciálny znak (.,!@#$%^&*)"
+    }
+  },
+  "errors": {
+    "invalid": {
+      "firstName": "Meno musí mať 2 až 50 znakov a môže obsahovať iba písmená, medzery, apostrofy alebo spojovníky.",
+      "lastName": "Priezvisko musí mať 2 až 50 znakov a môže obsahovať iba písmená, medzery, apostrofy alebo spojovníky.",
+      "phone": "Telefón musí byť v medzinárodnom formáte, napríklad +421xxxxxxxxx.",
+      "password": "Heslo musí obsahovať aspoň 8 znakov vrátane veľkého, malého písmena, číslice a špeciálneho znaku."
+    },
+    "password": {
+      "mismatch": "Heslá sa nezhodujú.",
+      "weak": "Heslo je príliš slabé."
+    }
   }
 }
 </file>
@@ -2569,7 +2892,8 @@ export const routes: Routes = [
     "confirm": "Підтвердити",
     "error": "Помилка реєстрації",
     "success": "Ваш номер підтверджено! Ваш акаунт створено.",
-    "invalidCode": "Невірний код підтвердження!"
+    "invalidCode": "Невірний код підтвердження!",
+    "showRules": "Показати правила пароля"
   },
   "login": {
     "title": "Вхід",
@@ -2626,15 +2950,42 @@ export const routes: Routes = [
   },
   "resetPassword": {
     "title": "Скидання пароля",
-    "instruction": "Введіть код із SMS та новий пароль.",
+    "instruction": "Введіть код із SMS і новий пароль.",
     "otp": "Код підтвердження",
     "newPassword": "Новий пароль",
-    "confirmPassword": "Підтвердіть новий пароль",
-    "mismatch": "Паролі не співпадають",
+    "confirmPassword": "Підтвердження пароля",
     "submit": "Змінити пароль",
     "success": "Пароль успішно змінено. Будь ласка, увійдіть.",
     "error": "Не вдалося скинути пароль. Спробуйте ще раз.",
-    "errorRequired": "Усі поля є обов’язковими."
+    "errorRequired": "Усі поля є обов’язковими.",
+    "mismatch": "Паролі не співпадають."
+  },
+  "hint": {
+    "firstName": "Введіть ваше ім’я",
+    "lastName": "Введіть вашу фамілію",
+    "phone": "Вкажіть номер телефону у міжнародному форматі",
+    "confirmPassword": "Повторіть пароль для підтвердження"
+  },
+  "password": {
+    "hint": {
+      "length8": "Мінімум 8 символів",
+      "upper": "Хоча б одна велика літера (A–Z)",
+      "lower": "Хоча б одна маленька літера (a–z)",
+      "digit": "Хоча б одна цифра (0–9)",
+      "special": "Хоча б один спеціальний символ (.,!@#$%^&*)"
+    }
+  },
+  "errors": {
+    "invalid": {
+      "firstName": "Ім’я має бути довжиною від 2 до 50 символів і містити лише літери, пробіли, апострофи або дефіси.",
+      "lastName": "Прізвище має бути довжиною від 2 до 50 символів і містити лише літери, пробіли, апострофи або дефіси.",
+      "phone": "Телефон має бути у міжнародному форматі, наприклад +421xxxxxxxxx.",
+      "password": "Пароль повинен містити щонайменше 8 символів, включно з великою, малою літерами, цифрою та спецсимволом."
+    },
+    "password": {
+      "mismatch": "Паролі не співпадають.",
+      "weak": "Пароль занадто слабкий."
+    }
   }
 }
 </file>

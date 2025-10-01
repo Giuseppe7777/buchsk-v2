@@ -5,6 +5,8 @@ import { AuthService } from '../../../core/services/auth.service';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NgClass } from '@angular/common';
+import { validatePhoneStr, validateNameStr, validatePasswordStr } from '../../../shared/validators';
+
 @Component({
   selector: 'app-register',
   imports: [FormsModule, TranslatePipe, NgClass],
@@ -15,23 +17,6 @@ export class RegisterComponent {
   private i18n = inject(TranslationService);
   private translate = inject(TranslateService);
 
-  private rxUpper = /[A-Z]/;
-  private rxLower = /[a-z]/;
-  private rxDigit = /\d/;
-  private rxSpecial = /[^\p{L}\p{N}]/u;
-
-  hasLength8(p: string) { return (p ?? '').length >= 8; }
-  hasUpper(p: string)   { return this.rxUpper.test(p ?? ''); }
-  hasLower(p: string)   { return this.rxLower.test(p ?? ''); }
-  hasDigit(p: string)   { return this.rxDigit.test(p ?? ''); }
-  hasSpecial(p: string) { return this.rxSpecial.test(p ?? ''); }
-  allOk(p: string) {
-    return this.hasLength8(p) &&
-          this.hasUpper(p) &&
-          this.hasLower(p) &&
-          this.hasDigit(p) &&
-          this.hasSpecial(p);
-  }
 
   step: 'form' | 'otp' = 'form';
 
@@ -55,31 +40,30 @@ export class RegisterComponent {
   constructor(private auth: AuthService, private router: Router) {}
 
     onSubmit() {
-    this.errorMap = {}; // очищаємо попередні помилки
+    this.errorMap = {};
 
-    // Перевірки перед запитом
-    if (!this.user.firstName) {
-      this.errorMap = { firstName: this.translate.instant('errors.required.firstName') };
+    if (!validateNameStr(this.user.firstName)) {
+      this.errorMap = { firstName: this.translate.instant('errors.invalid.firstName') };
       return;
     }
-    if (!this.user.lastName) {
-      this.errorMap = { lastName: this.translate.instant('errors.required.lastName') };
+
+    if (!validateNameStr(this.user.lastName)) {
+      this.errorMap = { lastName: this.translate.instant('errors.invalid.lastName') };
       return;
     }
-    if (!this.user.phone) {
-      this.errorMap = { phone: this.translate.instant('errors.required.phone') };
+
+    if (!validatePhoneStr(this.user.phone)) {
+      this.errorMap = { phone: this.translate.instant('errors.invalid.phone') };
       return;
     }
-    if (!this.user.password) {
-      this.errorMap = { password: this.translate.instant('errors.required.password') };
+
+    if (!validatePasswordStr(this.user.password)) {
+      this.errorMap = { password: this.translate.instant('errors.password.weak') };
       return;
     }
+
     if (this.user.password !== this.confirmPassword) {
       this.errorMap = { password: this.translate.instant('errors.password.mismatch') };
-      return;
-    }
-    if (!this.allOk(this.user.password)) {
-      this.errorMap = { password: this.translate.instant('errors.password.weak') };
       return;
     }
 

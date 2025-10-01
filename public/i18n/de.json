@@ -114,11 +114,11 @@
     "otp": "Bestätigungscode",
     "newPassword": "Neues Passwort",
     "confirmPassword": "Neues Passwort bestätigen",
-    "mismatch": "Passwörter stimmen nicht überein",
     "submit": "Passwort ändern",
     "success": "Wenn der Code korrekt war und die Nummer existiert, wurde das Passwort geändert. Falls nicht — bitte versuchen Sie es erneut.",
-    "error": "Passwort zurücksetzen fehlgeschlagen. Bitte versuchen Sie es erneut.",
-    "errorRequired": "Alle Felder sind erforderlich."
+    "error": "Zurücksetzen des Passworts fehlgeschlagen. Bitte erneut versuchen.",
+    "errorRequired": "Alle Felder sind erforderlich.",
+    "mismatch": "Passwörter stimmen nicht überein."
   },
   "hint": {
     "firstName": "Geben Sie Ihren Vornamen ein",
@@ -136,11 +136,12 @@
     }
   },
   "errors": {
-    "required": {
-      "firstName": "Das Feld „Vorname“ ist erforderlich.",
-      "lastName": "Das Feld „Nachname“ ist erforderlich.",
-      "phone": "Das Feld „Telefonnummer“ ist erforderlich.",
-      "password": "Das Feld „Passwort“ ist erforderlich."
+    "invalid": {
+      "firstName": "Der Vorname muss zwischen 2 und 50 Zeichen lang sein und darf nur Buchstaben, Leerzeichen, Apostrophe oder Bindestriche enthalten.",
+      "lastName": "Der Nachname muss zwischen 2 und 50 Zeichen lang sein und darf nur Buchstaben, Leerzeichen, Apostrophe oder Bindestriche enthalten.",
+      "phone": "Die Telefonnummer muss im internationalen Format angegeben werden, z. B. +421xxxxxxxxx.",
+      "password": "Das Passwort muss mindestens 8 Zeichen lang sein und einen Großbuchstaben, einen Kleinbuchstaben, eine Ziffer und ein Sonderzeichen enthalten.",
+      "otp": "Der Bestätigungscode muss aus 5 oder 6 Ziffern bestehen."
     },
     "password": {
       "mismatch": "Die Passwörter stimmen nicht überein.",

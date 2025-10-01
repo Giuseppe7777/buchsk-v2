@@ -110,15 +110,15 @@
   },
   "resetPassword": {
     "title": "Obnovenie hesla",
-    "instruction": "Zadajte kód zo SMS a nové heslo.",
+    "instruction": "Zadajte SMS kód a nové heslo.",
     "otp": "Overovací kód",
     "newPassword": "Nové heslo",
-    "confirmPassword": "Potvrďte nové heslo",
-    "mismatch": "Heslá sa nezhodujú",
+    "confirmPassword": "Potvrdenie hesla",
     "submit": "Zmeniť heslo",
     "success": "Ak bol kód správny a číslo existuje, heslo bolo zmenené. Ak nie — skúste to znova.",
-    "error": "Obnovenie hesla zlyhalo. Skúste to znova.",
-    "errorRequired": "Všetky polia sú povinné."
+    "error": "Obnovenie hesla zlyhalo. Skúste znova.",
+    "errorRequired": "Všetky polia sú povinné.",
+    "mismatch": "Heslá sa nezhodujú."
   },
   "hint": {
     "firstName": "Zadajte svoje meno",
@@ -136,11 +136,12 @@
     }
   },
   "errors": {
-    "required": {
-      "firstName": "Pole „Meno“ je povinné.",
-      "lastName": "Pole „Priezvisko“ je povinné.",
-      "phone": "Pole „Telefón“ je povinné.",
-      "password": "Pole „Heslo“ je povinné."
+    "invalid": {
+      "firstName": "Meno musí mať 2 až 50 znakov a môže obsahovať iba písmená, medzery, apostrofy alebo spojovníky.",
+      "lastName": "Priezvisko musí mať 2 až 50 znakov a môže obsahovať iba písmená, medzery, apostrofy alebo spojovníky.",
+      "phone": "Telefón musí byť v medzinárodnom formáte, napríklad +421xxxxxxxxx.",
+      "password": "Heslo musí obsahovať aspoň 8 znakov vrátane veľkého, malého písmena, číslice a špeciálneho znaku.",
+      "otp": "Overovací kód musí obsahovať 5 alebo 6 číslic."
     },
     "password": {
       "mismatch": "Heslá sa nezhodujú.",

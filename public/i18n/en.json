@@ -110,15 +110,15 @@
   },
   "resetPassword": {
     "title": "Reset password",
-    "instruction": "Enter the code from SMS and your new password.",
+    "instruction": "Enter the SMS code and your new password.",
     "otp": "Verification code",
     "newPassword": "New password",
     "confirmPassword": "Confirm new password",
-    "mismatch": "Passwords do not match",
     "submit": "Change password",
     "success": "If the code was correct and the number exists, the password has been changed. If not — please try again.",
     "error": "Password reset failed. Try again.",
-    "errorRequired": "All fields are required."
+    "errorRequired": "All fields are required.",
+    "mismatch": "Passwords do not match."
   },
   "hint": {
     "firstName": "Enter your first name",
@@ -136,11 +136,12 @@
     }
   },
   "errors": {
-    "required": {
-      "firstName": "First name is required.",
-      "lastName": "Last name is required.",
-      "phone": "Phone number is required.",
-      "password": "Password is required."
+    "invalid": {
+      "firstName": "First name must be 2 to 50 characters long and may only contain letters, spaces, apostrophes, or hyphens.",
+      "lastName": "Last name must be 2 to 50 characters long and may only contain letters, spaces, apostrophes, or hyphens.",
+      "phone": "Phone number must be in international format, e.g. +421xxxxxxxxx.",
+      "password": "Password must be at least 8 characters long and include uppercase, lowercase, digit, and special character.",
+      "otp": "The verification code must contain 5 or 6 digits."
     },
     "password": {
       "mismatch": "Passwords do not match.",
