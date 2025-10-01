@@ -52,7 +52,8 @@
     "confirm": "Bestätigen",
     "error": "Fehler bei der Registrierung",
     "success": "Ihre Nummer wurde bestätigt! Ihr Konto wurde erstellt.",
-    "invalidCode": "Ungültiger Bestätigungscode!"
+    "invalidCode": "Ungültiger Bestätigungscode!",
+    "showRules": "Passwortregeln anzeigen"
   },
   "login": {
     "title": "Anmelden",
@@ -115,8 +116,35 @@
     "confirmPassword": "Neues Passwort bestätigen",
     "mismatch": "Passwörter stimmen nicht überein",
     "submit": "Passwort ändern",
-    "success": "Passwort wurde erfolgreich geändert. Bitte melden Sie sich an.",
+    "success": "Wenn der Code korrekt war und die Nummer existiert, wurde das Passwort geändert. Falls nicht — bitte versuchen Sie es erneut.",
     "error": "Passwort zurücksetzen fehlgeschlagen. Bitte versuchen Sie es erneut.",
     "errorRequired": "Alle Felder sind erforderlich."
+  },
+  "hint": {
+    "firstName": "Geben Sie Ihren Vornamen ein",
+    "lastName": "Geben Sie Ihren Nachnamen ein",
+    "phone": "Telefonnummer im internationalen Format eingeben",
+    "confirmPassword": "Wiederholen Sie das Passwort zur Bestätigung"
+  },
+  "password": {
+    "hint": {
+      "length8": "Mindestens 8 Zeichen",
+      "upper": "Mindestens ein Großbuchstabe (A–Z)",
+      "lower": "Mindestens ein Kleinbuchstabe (a–z)",
+      "digit": "Mindestens eine Zahl (0–9)",
+      "special": "Mindestens ein Sonderzeichen (.,!@#$%^&*)"
+    }
+  },
+  "errors": {
+    "required": {
+      "firstName": "Das Feld „Vorname“ ist erforderlich.",
+      "lastName": "Das Feld „Nachname“ ist erforderlich.",
+      "phone": "Das Feld „Telefonnummer“ ist erforderlich.",
+      "password": "Das Feld „Passwort“ ist erforderlich."
+    },
+    "password": {
+      "mismatch": "Die Passwörter stimmen nicht überein.",
+      "weak": "Das Passwort ist zu schwach."
+    }
   }
 }

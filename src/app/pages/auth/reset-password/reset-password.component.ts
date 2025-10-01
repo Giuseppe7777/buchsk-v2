@@ -58,7 +58,7 @@ export class ResetPasswordComponent implements OnInit {
         // невелика пауза, потім редірект на логін
         setTimeout(() => {
           this.router.navigate([`/${this.i18n.currentLanguage}/auth/login`]);
-        }, 1500);
+        }, 4000);
       },
       error: (err) => {
         console.error('Reset password error', err);

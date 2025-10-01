@@ -52,7 +52,8 @@
     "confirm": "Potvrdiť",
     "error": "Chyba pri registrácii",
     "success": "Vaše číslo bolo potvrdené! Váš účet bol vytvorený.",
-    "invalidCode": "Nesprávny potvrdzovací kód!"
+    "invalidCode": "Nesprávny potvrdzovací kód!",
+    "showRules": "Zobraziť pravidlá hesla"
   },
   "login": {
     "title": "Prihlásenie",
@@ -115,8 +116,35 @@
     "confirmPassword": "Potvrďte nové heslo",
     "mismatch": "Heslá sa nezhodujú",
     "submit": "Zmeniť heslo",
-    "success": "Heslo bolo úspešne zmenené. Prosím, prihláste sa.",
+    "success": "Ak bol kód správny a číslo existuje, heslo bolo zmenené. Ak nie — skúste to znova.",
     "error": "Obnovenie hesla zlyhalo. Skúste to znova.",
     "errorRequired": "Všetky polia sú povinné."
+  },
+  "hint": {
+    "firstName": "Zadajte svoje meno",
+    "lastName": "Zadajte svoje priezvisko",
+    "phone": "Zadajte telefónne číslo v medzinárodnom formáte",
+    "confirmPassword": "Zopakujte heslo pre potvrdenie"
+  },
+  "password": {
+    "hint": {
+      "length8": "Aspoň 8 znakov",
+      "upper": "Aspoň jedno veľké písmeno (A–Z)",
+      "lower": "Aspoň jedno malé písmeno (a–z)",
+      "digit": "Aspoň jedna číslica (0–9)",
+      "special": "Aspoň jeden špeciálny znak (.,!@#$%^&*)"
+    }
+  },
+  "errors": {
+    "required": {
+      "firstName": "Pole „Meno“ je povinné.",
+      "lastName": "Pole „Priezvisko“ je povinné.",
+      "phone": "Pole „Telefón“ je povinné.",
+      "password": "Pole „Heslo“ je povinné."
+    },
+    "password": {
+      "mismatch": "Heslá sa nezhodujú.",
+      "weak": "Heslo je príliš slabé."
+    }
   }
 }

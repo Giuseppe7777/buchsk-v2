@@ -30,7 +30,7 @@ export class ForgotPasswordComponent {
           this.router.navigate([`/${this.i18n.currentLanguage}/auth/reset-password`], {
             queryParams: { phone: this.phone }
           });
-        }, 1500);
+        }, 4000);
       },
       error: (err) => {
         console.error('Forgot password error', err);

@@ -101,155 +101,6 @@ tsconfig.spec.json
 <files>
 This section contains the contents of the repository's files.
 
-<file path="src/app/pages/auth/reset-password/reset-password.component.html">
-<div class="container mt-5">
-  <div class="mx-auto" style="max-width: 350px;">
-    <h2 class="mb-3 text-center">{{ 'resetPassword.title' | translate }}</h2>
-    <p class="text-muted text-center">{{ 'resetPassword.instruction' | translate }}</p>
-
-    <form (ngSubmit)="onSubmit()">
-      <div class="mb-3">
-        <label for="otp" class="form-label">{{ 'resetPassword.otp' | translate }}</label>
-        <input
-          id="otp"
-          name="otp"
-          type="text"
-          [(ngModel)]="otp"
-          required
-          class="form-control"
-          autocomplete="one-time-code"
-        />
-      </div>
-
-      <div class="mb-3">
-        <label for="newPassword" class="form-label">{{ 'resetPassword.newPassword' | translate }}</label>
-        <input
-          id="newPassword"
-          name="newPassword"
-          type="showNew ? 'text' : 'password'" 
-          [(ngModel)]="newPassword"
-          required
-          class="form-control"
-          autocomplete="new-password"
-        />
-        <button type="button"
-              class="btn btn-outline-secondary"
-              (click)="toggleShowNew()"
-              [attr.aria-pressed]="showNew"
-              title="Toggle visibility">
-        {{ showNew ? '🙈' : '👁' }}
-      </button>
-      </div>
-
-      <div class="mb-3">
-        <label for="confirmPassword" class="form-label">{{ 'resetPassword.confirmPassword' | translate }}</label>
-        <input
-          id="confirmPassword"
-          name="confirmPassword"
-          [type]="showConfirm ? 'text' : 'password'"
-          [(ngModel)]="confirmPassword"
-          required
-          class="form-control"
-          autocomplete="new-password"
-        />
-        <button type="button"
-              class="btn btn-outline-secondary"
-              (click)="toggleShowConfirm()"
-              [attr.aria-pressed]="showConfirm"
-              title="Toggle visibility">
-        {{ showConfirm ? '🙈' : '👁' }}
-      </button>
-        @if (confirmPassword && newPassword && confirmPassword !== newPassword) {
-          <small class="text-danger">{{ 'resetPassword.mismatch' | translate }}</small>
-        }
-      </div>
-
-      <button type="submit" class="btn btn-primary w-100"
-              [disabled]="!otp || !newPassword || !confirmPassword || newPassword !== confirmPassword">
-        {{ 'resetPassword.submit' | translate }}
-      </button>
-    </form>
-
-    @if (toastMessage) {
-      <div class="alert alert-info mt-3">{{ toastMessage }}</div>
-    }
-  </div>
-</div>
-</file>
-
-<file path="src/app/pages/auth/reset-password/reset-password.component.ts">
-import { Component, OnInit, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { AuthService } from '../../../core/services/auth.service';
-import { TranslationService } from '../../../core/services/translation.service';
-
-@Component({
-  selector: 'app-reset-password',
-  standalone: true,
-  imports: [FormsModule, TranslatePipe],
-  templateUrl: './reset-password.component.html',
-  styleUrls: ['./reset-password.component.css']
-})
-export class ResetPasswordComponent implements OnInit {
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
-  private translate = inject(TranslateService);
-  private auth = inject(AuthService);
-  public i18n = inject(TranslationService);
-
-  phone = '';
-  otp = '';
-  newPassword = '';
-  confirmPassword = '';
-  toastMessage: string | null = null;
-
-  showNew = false;
-  showConfirm = false;
-
-  toggleShowNew() { this.showNew = !this.showNew };
-  toggleShowConfirm() { this.showConfirm = !this.showConfirm }
-
-  ngOnInit(): void {
-    this.route.queryParamMap.subscribe(params => {
-      this.phone = params.get('phone') ?? '';
-    });
-  }
-
-  onSubmit() {
-    if (!this.phone || !this.otp || !this.newPassword || !this.confirmPassword) {
-      this.toastMessage = this.translate.instant('resetPassword.errorRequired');
-      return;
-    }
-
-    if (this.newPassword !== this.confirmPassword) {
-      this.toastMessage = this.translate.instant('resetPassword.mismatch');
-      return;
-    }
-
-    this.auth.resetPassword({
-      phone: this.phone,
-      otp: this.otp,
-      newPassword: this.newPassword
-    }).subscribe({
-      next: () => {
-        this.toastMessage = this.translate.instant('resetPassword.success');
-        // невелика пауза, потім редірект на логін
-        setTimeout(() => {
-          this.router.navigate([`/${this.i18n.currentLanguage}/auth/login`]);
-        }, 1500);
-      },
-      error: (err) => {
-        console.error('Reset password error', err);
-        this.toastMessage = this.translate.instant('resetPassword.error');
-      }
-    });
-  }
-
-}
-</file>
-
 <file path=".editorconfig">
 # Editor configuration, see https://editorconfig.org
 root = true
@@ -736,42 +587,76 @@ export class AdminUsersComponent implements OnInit {
 }
 </file>
 
-<file path="src/app/pages/auth/auth.routes.ts">
-import { Routes } from '@angular/router';
-import { Register } from './register/register.component';
-import { LoginComponent } from './login/login.component';
-import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
-import { ResetPasswordComponent } from './reset-password/reset-password.component';
-
-export const AUTH_ROUTES: Routes = [
-  { path: 'register', component: Register },
-  { path: 'login', component: LoginComponent },
-  { path: 'forgot-password', component: ForgotPasswordComponent },
-  { path: 'reset-password', component: ResetPasswordComponent }
-];
-</file>
-
-<file path="src/app/pages/auth/forgot-password/forgot-password.component.html">
+<file path="src/app/pages/auth/reset-password/reset-password.component.html">
 <div class="container mt-5">
   <div class="mx-auto" style="max-width: 350px;">
-    <h2 class="mb-3 text-center">{{ 'forgotPassword.title' | translate }}</h2>
-    <p class="text-muted text-center">{{ 'forgotPassword.instruction' | translate }}</p>
+    <h2 class="mb-3 text-center">{{ 'resetPassword.title' | translate }}</h2>
+    <p class="text-muted text-center">{{ 'resetPassword.instruction' | translate }}</p>
 
     <form (ngSubmit)="onSubmit()">
       <div class="mb-3">
-        <label for="phone" class="form-label">{{ 'forgotPassword.phone' | translate }}</label>
+        <label for="otp" class="form-label">{{ 'resetPassword.otp' | translate }}</label>
         <input
-          type="tel"
-          id="phone"
-          name="phone"
-          [(ngModel)]="phone"
+          id="otp"
+          name="otp"
+          type="text"
+          [(ngModel)]="otp"
           required
           class="form-control"
+          autocomplete="one-time-code"
         />
       </div>
 
-      <button type="submit" class="btn btn-primary w-100">
-        {{ 'forgotPassword.submit' | translate }}
+      <div class="mb-3">
+        <label for="newPassword" class="form-label">{{ 'resetPassword.newPassword' | translate }}</label>
+          <div class="input-group">
+            <input
+              id="newPassword"
+              name="newPassword"
+              [type]="showNew ? 'text' : 'password'" 
+              [(ngModel)]="newPassword"
+              required
+              class="form-control"
+              autocomplete="new-password"
+            />
+            <button type="button"
+                  class="btn btn-outline-secondary"
+                  (click)="toggleShowNew()"
+                  [attr.aria-pressed]="showNew"
+                  title="Toggle visibility">
+            {{ showNew ? '🙈' : '👁' }}
+            </button>
+          </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="confirmPassword" class="form-label">{{ 'resetPassword.confirmPassword' | translate }}</label>
+        <div class="input-group">
+          <input
+            id="confirmPassword"
+            name="confirmPassword"
+            [type]="showConfirm ? 'text' : 'password'"
+            [(ngModel)]="confirmPassword"
+            required
+            class="form-control"
+            autocomplete="new-password"
+          />
+          <button type="button"
+                class="btn btn-outline-secondary"
+                (click)="toggleShowConfirm()"
+                [attr.aria-pressed]="showConfirm"
+                title="Toggle visibility">
+          {{ showConfirm ? '🙈' : '👁' }}
+          </button>
+        </div>
+        @if (confirmPassword && newPassword && confirmPassword !== newPassword) {
+          <small class="text-danger">{{ 'resetPassword.mismatch' | translate }}</small>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100"
+              [disabled]="!otp || !newPassword || !confirmPassword || newPassword !== confirmPassword">
+        {{ 'resetPassword.submit' | translate }}
       </button>
     </form>
 
@@ -782,47 +667,76 @@ export const AUTH_ROUTES: Routes = [
 </div>
 </file>
 
-<file path="src/app/pages/auth/forgot-password/forgot-password.component.ts">
-import { Component, inject } from '@angular/core';
+<file path="src/app/pages/auth/reset-password/reset-password.component.ts">
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { TranslationService } from '../../../core/services/translation.service';
 
 @Component({
-  selector: 'app-forgot-password',
+  selector: 'app-reset-password',
   standalone: true,
   imports: [FormsModule, TranslatePipe],
-  templateUrl: './forgot-password.component.html',
-  styleUrls: ['./forgot-password.component.css']
+  templateUrl: './reset-password.component.html',
+  styleUrls: ['./reset-password.component.css']
 })
-export class ForgotPasswordComponent {
-  private auth = inject(AuthService);
+export class ResetPasswordComponent implements OnInit {
+  private route = inject(ActivatedRoute);
   private router = inject(Router);
   private translate = inject(TranslateService);
+  private auth = inject(AuthService);
   public i18n = inject(TranslationService);
 
-  phone: string = '';
+  phone = '';
+  otp = '';
+  newPassword = '';
+  confirmPassword = '';
   toastMessage: string | null = null;
 
+  showNew = false;
+  showConfirm = false;
+
+  toggleShowNew() { this.showNew = !this.showNew };
+  toggleShowConfirm() { this.showConfirm = !this.showConfirm }
+
+  ngOnInit(): void {
+    this.route.queryParamMap.subscribe(params => {
+      this.phone = params.get('phone') ?? '';
+    });
+  }
+
   onSubmit() {
-    this.auth.forgotPassword(this.phone).subscribe({
+    if (!this.phone || !this.otp || !this.newPassword || !this.confirmPassword) {
+      this.toastMessage = this.translate.instant('resetPassword.errorRequired');
+      return;
+    }
+
+    if (this.newPassword !== this.confirmPassword) {
+      this.toastMessage = this.translate.instant('resetPassword.mismatch');
+      return;
+    }
+
+    this.auth.resetPassword({
+      phone: this.phone,
+      otp: this.otp,
+      newPassword: this.newPassword
+    }).subscribe({
       next: () => {
-        this.toastMessage = this.translate.instant('forgotPassword.success');
-        // після успіху ведемо на reset-password
+        this.toastMessage = this.translate.instant('resetPassword.success');
+        // невелика пауза, потім редірект на логін
         setTimeout(() => {
-          this.router.navigate([`/${this.i18n.currentLanguage}/auth/reset-password`], {
-            queryParams: { phone: this.phone }
-          });
+          this.router.navigate([`/${this.i18n.currentLanguage}/auth/login`]);
         }, 1500);
       },
       error: (err) => {
-        console.error('Forgot password error', err);
-        this.toastMessage = this.translate.instant('forgotPassword.error');
+        console.error('Reset password error', err);
+        this.toastMessage = this.translate.instant('resetPassword.error');
       }
     });
   }
+
 }
 </file>
 
@@ -899,53 +813,6 @@ export class DashboardLayoutComponent {
     return this.i18n.currentLanguage;
   }
 }
-</file>
-
-<file path="src/app/pages/dashboard/dashboard.routes.ts">
-import { Routes } from '@angular/router';
-import { DashboardLayoutComponent } from './dashboard-layout/dashboard-layout.component';
-import { ProfileComponent } from './profile/profile.component';
-import { Component } from '@angular/core';
-
-// заглушки для підсторінок (пізніше заміниш на справжні компоненти)
-@Component({ selector: 'app-overview', template: `<h3>📊 Overview works!</h3>` })
-class OverviewComponent {}
-
-@Component({ selector: 'app-documents', template: `<h3>📂 Documents works!</h3>` })
-class DocumentsComponent {}
-
-@Component({ selector: 'app-finances', template: `<h3>💰 Finances works!</h3>` })
-class FinancesComponent {}
-
-@Component({ selector: 'app-invoices', template: `<h3>🧾 Invoices works!</h3>` })
-class InvoicesComponent {}
-
-@Component({ selector: 'app-taxes', template: `<h3>📑 Taxes works!</h3>` })
-class TaxesComponent {}
-
-@Component({ selector: 'app-settings', template: `<h3>⚙️ Settings works!</h3>` })
-class SettingsComponent {}
-
-// вітання прямо у layout (без окремого компонента)
-@Component({ selector: 'app-dashboard-welcome', template: `<h3>👋 Ласкаво просимо до кабінету!</h3>` })
-class DashboardWelcomeComponent {}
-
-export const DASHBOARD_ROUTES: Routes = [
-  {
-    path: '',
-    component: DashboardLayoutComponent,
-    children: [
-      { path: '', component: DashboardWelcomeComponent }, // /dashboard → welcome
-      { path: 'overview', component: OverviewComponent },
-      { path: 'profile', component: ProfileComponent },
-      { path: 'documents', component: DocumentsComponent },
-      { path: 'finances', component: FinancesComponent },
-      { path: 'invoices', component: InvoicesComponent },
-      { path: 'taxes', component: TaxesComponent },
-      { path: 'settings', component: SettingsComponent }
-    ]
-  }
-];
 </file>
 
 <file path="src/app/shared/components/footer/footer.component.html">
@@ -1082,6 +949,143 @@ bootstrapApplication(App, appConfig)
 {
   "API": "/api/v1"
 }
+</file>
+
+<file path="src/app/pages/auth/auth.routes.ts">
+import { Routes } from '@angular/router';
+import { Register } from './register/register.component';
+import { LoginComponent } from './login/login.component';
+import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
+import { ResetPasswordComponent } from './reset-password/reset-password.component';
+
+export const AUTH_ROUTES: Routes = [
+  { path: 'register', component: Register },
+  { path: 'login', component: LoginComponent },
+  { path: 'forgot-password', component: ForgotPasswordComponent },
+  { path: 'reset-password', component: ResetPasswordComponent }
+];
+</file>
+
+<file path="src/app/pages/auth/forgot-password/forgot-password.component.html">
+<div class="container mt-5">
+  <div class="mx-auto" style="max-width: 350px;">
+    <h2 class="mb-3 text-center">{{ 'forgotPassword.title' | translate }}</h2>
+    <p class="text-muted text-center">{{ 'forgotPassword.instruction' | translate }}</p>
+
+    <form (ngSubmit)="onSubmit()">
+      <div class="mb-3">
+        <label for="phone" class="form-label">{{ 'forgotPassword.phone' | translate }}</label>
+        <input
+          type="tel"
+          id="phone"
+          name="phone"
+          [(ngModel)]="phone"
+          required
+          class="form-control"
+        />
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100">
+        {{ 'forgotPassword.submit' | translate }}
+      </button>
+    </form>
+
+    @if (toastMessage) {
+      <div class="alert alert-info mt-3">{{ toastMessage }}</div>
+    }
+  </div>
+</div>
+</file>
+
+<file path="src/app/pages/auth/forgot-password/forgot-password.component.ts">
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { AuthService } from '../../../core/services/auth.service';
+import { TranslationService } from '../../../core/services/translation.service';
+
+@Component({
+  selector: 'app-forgot-password',
+  standalone: true,
+  imports: [FormsModule, TranslatePipe],
+  templateUrl: './forgot-password.component.html',
+  styleUrls: ['./forgot-password.component.css']
+})
+export class ForgotPasswordComponent {
+  private auth = inject(AuthService);
+  private router = inject(Router);
+  private translate = inject(TranslateService);
+  public i18n = inject(TranslationService);
+
+  phone: string = '';
+  toastMessage: string | null = null;
+
+  onSubmit() {
+    this.auth.forgotPassword(this.phone).subscribe({
+      next: () => {
+        this.toastMessage = this.translate.instant('forgotPassword.success');
+        // після успіху ведемо на reset-password
+        setTimeout(() => {
+          this.router.navigate([`/${this.i18n.currentLanguage}/auth/reset-password`], {
+            queryParams: { phone: this.phone }
+          });
+        }, 4000);
+      },
+      error: (err) => {
+        console.error('Forgot password error', err);
+        this.toastMessage = this.translate.instant('forgotPassword.error');
+      }
+    });
+  }
+}
+</file>
+
+<file path="src/app/pages/dashboard/dashboard.routes.ts">
+import { Routes } from '@angular/router';
+import { DashboardLayoutComponent } from './dashboard-layout/dashboard-layout.component';
+import { ProfileComponent } from './profile/profile.component';
+import { Component } from '@angular/core';
+
+// заглушки для підсторінок (пізніше заміниш на справжні компоненти)
+@Component({ selector: 'app-overview', template: `<h3>📊 Overview works!</h3>` })
+class OverviewComponent {}
+
+@Component({ selector: 'app-documents', template: `<h3>📂 Documents works!</h3>` })
+class DocumentsComponent {}
+
+@Component({ selector: 'app-finances', template: `<h3>💰 Finances works!</h3>` })
+class FinancesComponent {}
+
+@Component({ selector: 'app-invoices', template: `<h3>🧾 Invoices works!</h3>` })
+class InvoicesComponent {}
+
+@Component({ selector: 'app-taxes', template: `<h3>📑 Taxes works!</h3>` })
+class TaxesComponent {}
+
+@Component({ selector: 'app-settings', template: `<h3>⚙️ Settings works!</h3>` })
+class SettingsComponent {}
+
+// вітання прямо у layout (без окремого компонента)
+@Component({ selector: 'app-dashboard-welcome', template: `<h3>👋 Ласкаво просимо до кабінету!</h3>` })
+class DashboardWelcomeComponent {}
+
+export const DASHBOARD_ROUTES: Routes = [
+  {
+    path: '',
+    component: DashboardLayoutComponent,
+    children: [
+      { path: '', component: DashboardWelcomeComponent }, // /dashboard → welcome
+      { path: 'overview', component: OverviewComponent },
+      { path: 'profile', component: ProfileComponent },
+      { path: 'documents', component: DocumentsComponent },
+      { path: 'finances', component: FinancesComponent },
+      { path: 'invoices', component: InvoicesComponent },
+      { path: 'taxes', component: TaxesComponent },
+      { path: 'settings', component: SettingsComponent }
+    ]
+  }
+];
 </file>
 
 <file path="src/app/pages/dashboard/profile/profile.component.html">
@@ -1610,6 +1614,153 @@ export class App {
 }
 </file>
 
+<file path="src/app/pages/landing-page/landing-page.html">
+<div class="container py-5">
+
+  <!-- TOP: Logo + Badge + Language Switch -->
+
+  <!-- HERO SECTION -->
+  <section class="text-center mb-5">
+    <h1 class="display-5 fw-bold">{{ 'hero.title' | translate }}</h1>
+    <p class="lead text-muted">
+      {{ 'hero.subtitle' | translate }}
+    </p>
+  </section>
+
+  <!-- ABOUT SECTION -->
+  <section class="service-card shadow-sm bg-white rounded p-4 p-md-5 mb-5 mx-auto text-center">
+    <h2 class="h4 fw-bold mb-4">{{ 'about.title' | translate }}</h2>
+
+    <p class="mb-3">{{ 'about.p1' | translate }}</p>
+    <p class="mb-3">{{ 'about.p2' | translate }}</p>
+    <p class="mb-3">{{ 'about.p3' | translate }}</p>
+    <p class="mb-0">{{ 'about.p4' | translate }}</p>
+  </section>
+
+
+  <!-- FEATURES SECTION -->
+  <section class="text-center mb-5 px-md-5">
+    <h2 class="h4 fw-semibold mb-4">{{ 'features.title' | translate }}</h2>
+    <div class="row justify-content-center g-3">
+      @for (key of ['f1','f2','f3','f4','f5']; track key) {
+        <div class="col-md-4">
+        <div class="feature-box p-3 border rounded shadow-sm h-100">
+          <div class="text-success fs-4 mb-2">✔</div>
+          <p class="m-0">{{ ('features.' + key) | translate }}</p>
+        </div>
+      </div>
+      }      
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="text-center text-muted small">
+    <div>🔒 {{ 'footer.secure' | translate }}</div>
+    <div class="mt-1">© 2025 {{ 'footer.rights' | translate }}</div>
+  </footer>
+</div>
+</file>
+
+<file path="angular.json">
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "newProjectRoot": "projects",
+  "projects": {
+    "frontend": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "polyfills": [
+              "zone.js"
+            ],
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "node_modules/bootstrap-icons/font/bootstrap-icons.css",
+              "src/styles.css"
+            ],
+            "scripts": [
+              "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
+          "configurations": {
+            "production": { "buildTarget": "frontend:build:production" },
+            "development": { "buildTarget": "frontend:build:development" }
+          },
+          "defaultConfiguration": "development"
+        },
+        "extract-i18n": {
+          "builder": "@angular/build:extract-i18n"
+        },
+        "test": {
+          "builder": "@angular/build:karma",
+          "options": {
+            "polyfills": [
+              "zone.js",
+              "zone.js/testing"
+            ],
+            "tsConfig": "tsconfig.spec.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "src/styles.css"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
+</file>
+
 <file path="src/app/core/services/auth.service.ts">
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -1855,7 +2006,7 @@ export class LoginComponent implements OnInit {
           role="button"
           class="bi position-absolute end-0 me-3"
           style="top: 72%; transform: translateY(-50%);"
-          [ngClass]="passwordVisible ? 'bi-eye' : 'bi-eye-slash'"
+          [ngClass]="passwordVisible ? 'bi-eye-slash' : 'bi-eye'"
           (click)="passwordVisible = !passwordVisible"
         ></i>
       </div>
@@ -1876,7 +2027,7 @@ export class LoginComponent implements OnInit {
             role="button"
             class="bi position-absolute end-0 me-3"
             style="top: 72%; transform: translateY(-50%);"
-            [ngClass]="confirmPasswordVisible ? 'bi-eye' : 'bi-eye-slash'"
+            [ngClass]="confirmPasswordVisible ? 'bi-eye-slash' : 'bi-eye'"
             (click)="confirmPasswordVisible = !confirmPasswordVisible">
           </i>
         </div>
@@ -1951,151 +2102,41 @@ export class LoginComponent implements OnInit {
 </div>
 </file>
 
-<file path="src/app/pages/landing-page/landing-page.html">
-<div class="container py-5">
+<file path="src/app/app.routes.ts">
+import { Routes } from '@angular/router';
+import { LandingPage } from './pages/landing-page/landing-page';
+import { authGuard } from './core/guards/auth.guard';
+import { AdminUsersComponent } from './pages/admin/users/admin-users.component';
+import { AdminLayoutComponent } from './pages/admin/admin-layout/admin-layout.component';
 
-  <!-- TOP: Logo + Badge + Language Switch -->
-
-  <!-- HERO SECTION -->
-  <section class="text-center mb-5">
-    <h1 class="display-5 fw-bold">{{ 'hero.title' | translate }}</h1>
-    <p class="lead text-muted">
-      {{ 'hero.subtitle' | translate }}
-    </p>
-  </section>
-
-  <!-- ABOUT SECTION -->
-  <section class="service-card shadow-sm bg-white rounded p-4 p-md-5 mb-5 mx-auto text-center">
-    <h2 class="h4 fw-bold mb-4">{{ 'about.title' | translate }}</h2>
-
-    <p class="mb-3">{{ 'about.p1' | translate }}</p>
-    <p class="mb-3">{{ 'about.p2' | translate }}</p>
-    <p class="mb-3">{{ 'about.p3' | translate }}</p>
-    <p class="mb-0">{{ 'about.p4' | translate }}</p>
-  </section>
-
-
-  <!-- FEATURES SECTION -->
-  <section class="text-center mb-5 px-md-5">
-    <h2 class="h4 fw-semibold mb-4">{{ 'features.title' | translate }}</h2>
-    <div class="row justify-content-center g-3">
-      @for (key of ['f1','f2','f3','f4','f5']; track key) {
-        <div class="col-md-4">
-        <div class="feature-box p-3 border rounded shadow-sm h-100">
-          <div class="text-success fs-4 mb-2">✔</div>
-          <p class="m-0">{{ ('features.' + key) | translate }}</p>
-        </div>
-      </div>
-      }      
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="text-center text-muted small">
-    <div>🔒 {{ 'footer.secure' | translate }}</div>
-    <div class="mt-1">© 2025 {{ 'footer.rights' | translate }}</div>
-  </footer>
-</div>
-</file>
-
-<file path="angular.json">
-{
-  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
-  "version": 1,
-  "newProjectRoot": "projects",
-  "projects": {
-    "frontend": {
-      "projectType": "application",
-      "schematics": {},
-      "root": "",
-      "sourceRoot": "src",
-      "prefix": "app",
-      "architect": {
-        "build": {
-          "builder": "@angular/build:application",
-          "options": {
-            "browser": "src/main.ts",
-            "polyfills": [
-              "zone.js"
-            ],
-            "tsConfig": "tsconfig.app.json",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              }
-            ],
-            "styles": [
-              "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "node_modules/bootstrap-icons/font/bootstrap-icons.css",
-              "src/styles.css"
-            ],
-            "scripts": [
-              "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
-            ]
-          },
-          "configurations": {
-            "production": {
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
-                }
-              ],
-              "outputHashing": "all"
-            },
-            "development": {
-              "optimization": false,
-              "extractLicenses": false,
-              "sourceMap": true
-            }
-          },
-          "defaultConfiguration": "production"
-        },
-        "serve": {
-          "builder": "@angular/build:dev-server",
-          "options": {
-            "proxyConfig": "proxy.conf.json"
-          },
-          "configurations": {
-            "production": { "buildTarget": "frontend:build:production" },
-            "development": { "buildTarget": "frontend:build:development" }
-          },
-          "defaultConfiguration": "development"
-        },
-        "extract-i18n": {
-          "builder": "@angular/build:extract-i18n"
-        },
-        "test": {
-          "builder": "@angular/build:karma",
-          "options": {
-            "polyfills": [
-              "zone.js",
-              "zone.js/testing"
-            ],
-            "tsConfig": "tsconfig.spec.json",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              }
-            ],
-            "styles": [
-              "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "src/styles.css"
-            ]
-          }
-        }
+export const routes: Routes = [
+  {
+    path: ':lang',
+    children: [
+      { path: '', component: LandingPage },
+      {
+        path: 'auth',
+        loadChildren: () =>
+          import('./pages/auth/auth.routes').then((m) => m.AUTH_ROUTES)
+      },
+      {
+        path: 'dashboard',
+        canActivate: [authGuard],
+        loadChildren: () =>
+          import('./pages/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES)
+      },
+      {
+        path: 'admin',
+        component: AdminLayoutComponent,
+        canActivate: [authGuard],
+        children: [
+          { path: 'users', component: AdminUsersComponent },
+          { path: '', redirectTo: 'users', pathMatch: 'full' }
+        ]
       }
-    }
+    ]
   }
-}
+];
 </file>
 
 <file path="public/i18n/de.json">
@@ -2596,43 +2637,6 @@ export class LoginComponent implements OnInit {
     "errorRequired": "Усі поля є обов’язковими."
   }
 }
-</file>
-
-<file path="src/app/app.routes.ts">
-import { Routes } from '@angular/router';
-import { LandingPage } from './pages/landing-page/landing-page';
-import { authGuard } from './core/guards/auth.guard';
-import { AdminUsersComponent } from './pages/admin/users/admin-users.component';
-import { AdminLayoutComponent } from './pages/admin/admin-layout/admin-layout.component';
-
-export const routes: Routes = [
-  {
-    path: ':lang',
-    children: [
-      { path: '', component: LandingPage },
-      {
-        path: 'auth',
-        loadChildren: () =>
-          import('./pages/auth/auth.routes').then((m) => m.AUTH_ROUTES)
-      },
-      {
-        path: 'dashboard',
-        canActivate: [authGuard],
-        loadChildren: () =>
-          import('./pages/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES)
-      },
-      {
-        path: 'admin',
-        component: AdminLayoutComponent,
-        canActivate: [authGuard],
-        children: [
-          { path: 'users', component: AdminUsersComponent },
-          { path: '', redirectTo: 'users', pathMatch: 'full' }
-        ]
-      }
-    ]
-  }
-];
 </file>
 
 </files>

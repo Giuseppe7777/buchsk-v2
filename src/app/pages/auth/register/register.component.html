@@ -6,6 +6,8 @@
       <h2 class="mb-4 text-center">{{ 'register.title' | translate }}</h2>
 
       <form (ngSubmit)="onSubmit()" #registerForm="ngForm">
+
+        <!-- Імʼя -->
         <div class="mb-3">
           <label for="firstName" class="form-label">{{ 'register.firstName' | translate }}</label>
           <input
@@ -13,11 +15,15 @@
             id="firstName"
             name="firstName"
             [(ngModel)]="user.firstName"
-            required
+            
             class="form-control"
           />
+          @if (errorMap['firstName']) {
+            <div class="text-danger small mt-1">{{ errorMap['firstName'] }}</div>
+          }
         </div>
 
+        <!-- Прізвище -->
         <div class="mb-3">
           <label for="lastName" class="form-label">{{ 'register.lastName' | translate }}</label>
           <input
@@ -25,11 +31,15 @@
             id="lastName"
             name="lastName"
             [(ngModel)]="user.lastName"
-            required
+            
             class="form-control"
           />
+          @if (errorMap['lastName']) {
+            <div class="text-danger small mt-1">{{ errorMap['lastName'] }}</div>
+          }
         </div>
 
+        <!-- Телефон -->
         <div class="mb-3">
           <label for="phone" class="form-label">{{ 'register.phone' | translate }}</label>
           <input
@@ -37,60 +47,90 @@
             id="phone"
             name="phone"
             [(ngModel)]="user.phone"
-            required
+            
             class="form-control"
           />
+          @if (errorMap['phone']) {
+            <div class="text-danger small mt-1">{{ errorMap['phone'] }}</div>
+          }
         </div>
 
-          <!-- Пароль -->
-      <div class="mb-3 position-relative">
-        <label for="password" class="form-label">{{ 'register.password' | translate }}</label>
-        <input
-          [type]="passwordVisible ? 'text' : 'password'"
-          id="password"
-          name="password"
-          [(ngModel)]="user.password"
-          required
-          class="form-control pe-5"
-        />
-        <i
-          role="button"
-          class="bi position-absolute end-0 me-3"
-          style="top: 72%; transform: translateY(-50%);"
-          [ngClass]="passwordVisible ? 'bi-eye' : 'bi-eye-slash'"
-          (click)="passwordVisible = !passwordVisible"
-        ></i>
-      </div>
-
-
-        <!-- Підтвердження пароля -->
-        <div class="position-relative">
-          <label for="confirmPassword" class="form-label">{{ 'register.confirmPassword' | translate }}</label>
-          <input
-            [type]="confirmPasswordVisible ? 'text' : 'password'"
-            id="confirmPassword"
-            name="confirmPassword"
-            [(ngModel)]="confirmPassword"
-            required
-            class="form-control"
-          />
-          <i
-            role="button"
-            class="bi position-absolute end-0 me-3"
-            style="top: 72%; transform: translateY(-50%);"
-            [ngClass]="confirmPasswordVisible ? 'bi-eye' : 'bi-eye-slash'"
-            (click)="confirmPasswordVisible = !confirmPasswordVisible">
-          </i>
-        </div>
-
-        <!-- Повідомлення про невідповідність -->
-        @if (user.password && confirmPassword && user.password !== confirmPassword) {
-          <div class="text-danger mt-1">
-            {{ 'register.passwordsDontMatch' | translate }}
+                <!-- Пароль -->
+        <div class="mb-3">
+          <label for="password" class="form-label">{{ 'register.password' | translate }}</label>
+          <div class="input-group">
+            <input
+              [type]="passwordVisible ? 'text' : 'password'"
+              id="password"
+              name="password"
+              [(ngModel)]="user.password"
+              required
+              class="form-control"
+            />
+            <span
+              class="input-group-text bg-white border-0"
+              style="cursor: pointer;"
+              (click)="passwordVisible = !passwordVisible"
+            >
+              <i [ngClass]="passwordVisible ? 'bi-eye-slash' : 'bi-eye'"></i>
+            </span>
           </div>
-        }
 
+          @if (errorMap['password']) {
+            <div class="text-danger small mt-1">{{ errorMap['password'] }}</div>
+          }
 
+          <!-- Кнопка для правил -->
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm rounded-pill mt-2"
+            data-bs-toggle="collapse"
+            data-bs-target="#passwordRules"
+            aria-expanded="false"
+            aria-controls="passwordRules"
+          >
+            {{ 'register.showRules' | translate }}
+          </button>
+          <div class="collapse mt-2" id="passwordRules">
+            <ul class="list-unstyled small text-muted fst-italic mb-0">
+              <li>{{ 'password.hint.length8' | translate }}</li>
+              <li>{{ 'password.hint.upper'   | translate }}</li>
+              <li>{{ 'password.hint.lower'   | translate }}</li>
+              <li>{{ 'password.hint.digit'   | translate }}</li>
+              <li>{{ 'password.hint.special' | translate }}</li>
+            </ul>
+          </div>
+        </div>
+
+                <!-- Підтвердження пароля -->
+        <div class="mb-3">
+          <label for="confirmPassword" class="form-label">{{ 'register.confirmPassword' | translate }}</label>
+          <div class="input-group">
+            <input
+              [type]="confirmPasswordVisible ? 'text' : 'password'"
+              id="confirmPassword"
+              name="confirmPassword"
+              [(ngModel)]="confirmPassword"
+              required
+              class="form-control"
+            />
+            <span
+              class="input-group-text bg-white border-0"
+              style="cursor: pointer;"
+              (click)="confirmPasswordVisible = !confirmPasswordVisible"
+            >
+              <i [ngClass]="confirmPasswordVisible ? 'bi-eye-slash' : 'bi-eye'"></i>
+            </span>
+          </div>
+
+          @if (user.password && confirmPassword && user.password !== confirmPassword) {
+            <div class="text-danger small mt-1">
+              {{ 'register.passwordsDontMatch' | translate }}
+            </div>
+          }
+        </div>
+
+        <!-- Кнопка -->
         <button type="submit" class="mt-4 btn btn-success w-100">
           {{ 'register.submit' | translate }}
         </button>
@@ -109,7 +149,6 @@
           </div>
           <div class="modal-body">
             <p>{{ 'register.otpInstruction' | translate }}</p>
-
             <input
               type="text"
               class="form-control"

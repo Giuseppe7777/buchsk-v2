@@ -52,7 +52,8 @@
     "confirm": "Confirm",
     "error": "Registration error",
     "success": "Your number has been verified! Your account has been created.",
-    "invalidCode": "Invalid confirmation code!"
+    "invalidCode": "Invalid confirmation code!",
+    "showRules": "Show password rules"
   },
   "login": {
     "title": "Log in",
@@ -115,8 +116,35 @@
     "confirmPassword": "Confirm new password",
     "mismatch": "Passwords do not match",
     "submit": "Change password",
-    "success": "Password changed successfully. Please log in.",
+    "success": "If the code was correct and the number exists, the password has been changed. If not — please try again.",
     "error": "Password reset failed. Try again.",
     "errorRequired": "All fields are required."
+  },
+  "hint": {
+    "firstName": "Enter your first name",
+    "lastName": "Enter your last name",
+    "phone": "Enter your phone number in international format",
+    "confirmPassword": "Repeat the password to confirm"
+  },
+  "password": {
+    "hint": {
+      "length8": "At least 8 characters",
+      "upper": "At least one uppercase letter (A–Z)",
+      "lower": "At least one lowercase letter (a–z)",
+      "digit": "At least one digit (0–9)",
+      "special": "At least one special character (.,!@#$%^&*)"
+    }
+  },
+  "errors": {
+    "required": {
+      "firstName": "First name is required.",
+      "lastName": "Last name is required.",
+      "phone": "Phone number is required.",
+      "password": "Password is required."
+    },
+    "password": {
+      "mismatch": "Passwords do not match.",
+      "weak": "Password is too weak."
+    }
   }
 }
