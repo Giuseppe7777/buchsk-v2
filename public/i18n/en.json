@@ -14,7 +14,7 @@
     "login": "Log in"
   },
   "hero": {
-    "title": "Accounting for every entrepreneur",
+    "title": "Accounting for every<br>entrepreneur",
     "subtitle": "Fast. Online. Hassle-free."
   },
   "about": {
@@ -124,7 +124,8 @@
     "firstName": "Enter your first name",
     "lastName": "Enter your last name",
     "phone": "Enter your phone number in international format",
-    "confirmPassword": "Repeat the password to confirm"
+    "confirmPassword": "Repeat the password to confirm",
+    "ico": "Enter your 8-digit IČO number without spaces"
   },
   "password": {
     "hint": {
@@ -145,7 +146,51 @@
     },
     "password": {
       "mismatch": "Passwords do not match.",
-      "weak": "Password is too weak."
+      "weak": "Password is too weak. Review the secure password rules."
+    }
+  },
+  "choose": {
+    "title": "Choose your accounting type",
+    "paushal": "Flat-rate",
+    "nopaushal": "Full accounting",
+    "paushal_title": "Flat-rate",
+    "paushal_desc": "Use the flat-rate tax scheme and save time. I handle your accounting while you focus on your business.",
+    "paushal_features": {
+      "f1": "No complicated expense tracking",
+      "f2": "Fixed monthly rate – full transparency",
+      "f3": "Automatic tax calculation",
+      "f4": "Personal support for all questions"
+    },
+    "nopaushal_title": "Full accounting",
+    "nopaushal_desc": "Perfect for businesses with higher turnover or specific expenses. I’ll guide you through precise tracking of your income and expenses.",
+    "nopaushal_features": {
+      "f1": "Accurate bookkeeping of all costs",
+      "f2": "Clear profit analysis",
+      "f3": "Tailored tax planning",
+      "f4": "Personal consulting & review before submission"
+    }
+  },
+  "how": {
+    "title": "How it works – Your bookkeeping made simple with BuchSK.",
+    "s1": {
+      "title": "Choose your business type",
+      "desc": "Decide whether you work with the flat-rate (pauschal) or standard accounting system. Your BuchSK account automatically adapts to your tax model."
+    },
+    "s2": {
+      "title": "Register and get started",
+      "desc": "Enter your business ID (IČO) and phone number. Once verified, I immediately see you in the system and guide you step by step."
+    },
+    "s3": {
+      "title": "Upload or photograph your documents",
+      "desc": "Upload invoices, receipts, or contracts – either by photo or file. I review everything and tell you what’s missing or needs to be added."
+    },
+    "s4": {
+      "title": "Continuous support",
+      "desc": "I accompany you continuously, answer your questions, remind you of deadlines, and explain everything clearly – just like a real accountant, only simpler."
+    },
+    "s5": {
+      "title": "Reports & payments with one click",
+      "desc": "Click 'Send' to submit your report directly to the tax office. Click 'Pay' to make sure your taxes are paid on time – 100% compliant, 0% stress."
     }
   }
 }

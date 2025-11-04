@@ -24,7 +24,8 @@ export class RegisterComponent {
     firstName: '',
     lastName: '',
     phone: '',
-    password: ''
+    password: '',
+    ico: ''
   };
 
   confirmPassword: string = '';   // нове поле для підтвердження пароля
@@ -67,6 +68,11 @@ export class RegisterComponent {
       return;
     }
 
+    if (!/^\d{8}$/.test(this.user.ico)) {
+      this.errorMap = { ico: this.translate.instant('errors.invalid.ico') };
+      return;
+    }
+
     // Якщо все ок – йдемо на бекенд
     this.auth.register(this.user).subscribe({
       next: () => {
@@ -82,7 +88,7 @@ export class RegisterComponent {
 
 
   onVerifyOtp() {
-    this.auth.verifyOtp({ phone: this.user.phone, code: this.enteredCode }).subscribe({
+    this.auth.verifyOtp(this.user.phone, this.enteredCode, this.user.ico).subscribe({
       next: () => {
         this.showToastMessage(this.translate.instant('register.success'));
         setTimeout(() => this.router.navigate([`${this.i18n.currentLanguage}/auth/login`]), 1500);
@@ -106,6 +112,6 @@ export class RegisterComponent {
     setTimeout(() => {
       this.showToast = false;
       this.toastMessage = null;
-    }, 5000); // автоматично зникає через 5 сек
+    }, 5000); 
   }
 }

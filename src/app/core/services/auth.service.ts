@@ -13,7 +13,7 @@ export class AuthService {
   constructor(private api: ApiService) {}
 
   // Register
-  register(user: { phone: string; password: string; firstName: string; lastName: string }): Observable<any> {
+  register(user: { phone: string; password: string; firstName: string; lastName: string; ico: string; }): Observable<any> {
     return this.api.post(`${this.base}/register`, user);
   }
 
@@ -23,8 +23,8 @@ export class AuthService {
   }
 
   // Verify OTP
-  verifyOtp(data: { phone: string; code: string }): Observable<any> {
-    return this.api.post(`${this.base}/verify-otp`, data);
+  verifyOtp(phone: string, code: string, ico: string): Observable<any> {
+    return this.api.post(`${this.base}/verify-otp`, { phone, code, ico });
   }
 
   // Login

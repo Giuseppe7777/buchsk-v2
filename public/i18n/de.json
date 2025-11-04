@@ -14,7 +14,7 @@
     "login": "Anmelden"
   },
   "hero": {
-    "title": "Buchhaltung für jeden Unternehmer",
+    "title": "Buchhaltung für jeden<br>Unternehmer",
     "subtitle": "Schnell. Online. Sorgenfrei."
   },
   "about": {
@@ -124,7 +124,8 @@
     "firstName": "Geben Sie Ihren Vornamen ein",
     "lastName": "Geben Sie Ihren Nachnamen ein",
     "phone": "Telefonnummer im internationalen Format eingeben",
-    "confirmPassword": "Wiederholen Sie das Passwort zur Bestätigung"
+    "confirmPassword": "Wiederholen Sie das Passwort zur Bestätigung",
+    "ico": "Geben Sie Ihre 8-stellige IČO-Nummer ohne Leerzeichen ein"
   },
   "password": {
     "hint": {
@@ -145,7 +146,51 @@
     },
     "password": {
       "mismatch": "Die Passwörter stimmen nicht überein.",
-      "weak": "Das Passwort ist zu schwach."
+      "weak": "Das Passwort ist zu schwach. Überprüfen Sie die Regeln für sichere Passwörter."
+    }
+  },
+  "choose": {
+    "title": "Wählen Sie Ihre Buchhaltungsart",
+    "paushal": "Pauschal",
+    "nopaushal": "Nicht-Pauschal",
+    "paushal_title": "Pauschal",
+    "paushal_desc": "Nutzen Sie die pauschale Steuerregelung und sparen Sie Zeit. Ich kümmere mich um Ihre Buchhaltung, während Sie sich auf Ihr Geschäft konzentrieren.",
+    "paushal_features": {
+      "f1": "Keine komplizierte Ausgabenbuchhaltung",
+      "f2": "Monatliche Pauschale – volle Transparenz",
+      "f3": "Automatische Steuerberechnung",
+      "f4": "Persönliche Unterstützung bei allen Fragen"
+    },
+    "nopaushal_title": "Nicht-Pauschal",
+    "nopaushal_desc": "Perfekt für Unternehmen mit höheren Umsätzen oder individuellen Kosten. Ich begleite Sie bei der genauen Erfassung aller Einnahmen und Ausgaben.",
+    "nopaushal_features": {
+      "f1": "Präzise Buchführung Ihrer Kosten",
+      "f2": "Übersichtliche Gewinnermittlung",
+      "f3": "Maßgeschneiderte Steuerplanung",
+      "f4": "Persönliche Beratung & Kontrolle vor Abgabe"
+    }
+  },
+  "how": {
+    "title": "Wie es funktioniert – So einfach läuft Ihre Buchhaltung mit BuchSK.",
+    "s1": {
+      "title": "Wähle deinen Unternehmer-Typ",
+      "desc": "Entscheide, ob du pauschal oder nicht-paushal arbeitest. Dein BuchSK-Konto wird automatisch an deine Steuerart angepasst."
+    },
+    "s2": {
+      "title": "Registriere dich und starte",
+      "desc": "Gib dein IČO und deine Telefonnummer ein. Nach der Verifizierung sehe ich dich sofort im System und begleite dich Schritt für Schritt."
+    },
+    "s3": {
+      "title": "Lade deine Dokumente hoch oder fotografiere sie",
+      "desc": "Lade Rechnungen, Belege oder Verträge hoch – per Foto oder Datei. Ich prüfe alles und sage dir, was noch fehlt oder ergänzt werden soll."
+    },
+    "s4": {
+      "title": "Laufende Unterstützung",
+      "desc": "Ich begleite dich, beantworte Fragen, erinnere an Fristen und erkläre dir alles Notwendige – wie ein echter Buchhalter, nur einfacher."
+    },
+    "s5": {
+      "title": "Berichte & Zahlungen mit einem Klick",
+      "desc": "Klicke auf „Senden“ und dein Bericht geht direkt ans Finanzamt. Klicke auf „Zahlen“ und deine Steuern werden rechtzeitig bezahlt."
     }
   }
 }

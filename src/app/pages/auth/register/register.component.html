@@ -7,6 +7,26 @@
 
       <form (ngSubmit)="onSubmit()" #registerForm="ngForm">
 
+        <!-- IČO -->
+        <div class="mb-3">
+          <label for="ico" class="form-label">IČO</label>
+          <input
+            type="text"
+            id="ico"
+            name="ico"
+            maxlength="8"
+            minlength="8"
+            pattern="^[0-9]{8}$"
+            [(ngModel)]="user.ico"
+            class="form-control"
+            required
+          />
+          <div class="form-text">{{ 'hint.ico' | translate }}</div>
+          @if (errorMap['ico']) {
+            <div class="text-danger small mt-1">{{ errorMap['ico'] }}</div>
+          }
+        </div>
+
         <!-- Імʼя -->
         <div class="mb-3">
           <label for="firstName" class="form-label">{{ 'register.firstName' | translate }}</label>
@@ -60,6 +80,8 @@
           <div class="input-group">
             <input
               [type]="passwordVisible ? 'text' : 'password'"
+              type="password"
+              autocomplete="new-password"
               id="password"
               name="password"
               [(ngModel)]="user.password"
@@ -107,6 +129,8 @@
           <div class="input-group">
             <input
               [type]="confirmPasswordVisible ? 'text' : 'password'"
+              type="password"
+              autocomplete="new-password"
               id="confirmPassword"
               name="confirmPassword"
               [(ngModel)]="confirmPassword"

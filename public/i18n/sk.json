@@ -14,7 +14,7 @@
     "login": "Prihlásenie"
   },
   "hero": {
-    "title": "Účtovníctvo pre každého podnikateľa",
+    "title": "Účtovníctvo pre každého<br>podnikateľa",
     "subtitle": "Rýchlo. Online. Bez starostí."
   },
   "about": {
@@ -124,7 +124,8 @@
     "firstName": "Zadajte svoje meno",
     "lastName": "Zadajte svoje priezvisko",
     "phone": "Zadajte telefónne číslo v medzinárodnom formáte",
-    "confirmPassword": "Zopakujte heslo pre potvrdenie"
+    "confirmPassword": "Zopakujte heslo pre potvrdenie",
+    "ico": "Zadajte svoje 8-miestne IČO bez medzier"
   },
   "password": {
     "hint": {
@@ -145,7 +146,51 @@
     },
     "password": {
       "mismatch": "Heslá sa nezhodujú.",
-      "weak": "Heslo je príliš slabé."
+      "weak": "Heslo je príliš slabé. Skontrolujte pravidlá pre bezpečné heslo."
+    }
+  },
+  "choose": {
+    "title": "Vyberte si typ účtovníctva",
+    "paushal": "Paušál",
+    "nopaushal": "Nepaušál",
+    "paushal_title": "Paušál",
+    "paushal_desc": "Využite paušálne výdavky a ušetrite čas. Ja sa postarám o vaše účtovníctvo, aby ste sa mohli venovať svojmu podnikaniu.",
+    "paushal_features": {
+      "f1": "Žiadne zložité účtovanie výdavkov",
+      "f2": "Mesačný paušál – úplná transparentnosť",
+      "f3": "Automatický výpočet dane",
+      "f4": "Osobná podpora pri každej otázke"
+    },
+    "nopaushal_title": "Nepaušál",
+    "nopaushal_desc": "Ideálne pre podnikateľov s vyššími príjmami alebo väčšími výdavkami. Pomôžem vám so správnym evidovaním príjmov a výdavkov.",
+    "nopaushal_features": {
+      "f1": "Presné účtovanie všetkých nákladov",
+      "f2": "Prehľadné určenie zisku",
+      "f3": "Individuálne daňové plánovanie",
+      "f4": "Osobné poradenstvo a kontrola pred podaním"
+    }
+  },
+  "how": {
+    "title": "Ako to funguje – Vaše účtovníctvo jednoducho s BuchSK.",
+    "s1": {
+      "title": "Vyberte si typ podnikania",
+      "desc": "Rozhodnite sa, či používate paušálne alebo nepaušálne účtovníctvo. Váš účet BuchSK sa automaticky prispôsobí vašej daňovej forme."
+    },
+    "s2": {
+      "title": "Zaregistrujte sa a začnite",
+      "desc": "Zadajte svoje IČO a telefónne číslo. Po overení vás okamžite vidím v systéme a vediem vás krok za krokom."
+    },
+    "s3": {
+      "title": "Nahrajte alebo odfoťte svoje dokumenty",
+      "desc": "Nahrajte faktúry, bločky alebo zmluvy – buď ako fotku, alebo ako súbor. Skontrolujem ich a poviem vám, čo ešte chýba alebo treba doplniť."
+    },
+    "s4": {
+      "title": "Priebežná podpora",
+      "desc": "Sprevádzam vás, odpovedám na otázky, pripomínam termíny a vysvetľujem všetko, čo potrebujete – ako skutočný účtovník, len jednoduchšie."
+    },
+    "s5": {
+      "title": "Prehľady a platby jedným klikom",
+      "desc": "Kliknite na „Odoslať“ a váš výkaz pôjde priamo na daňový úrad. Kliknite na „Zaplatiť“ a vaše dane budú uhradené včas – 100 % v súlade, 0 % stresu."
     }
   }
 }

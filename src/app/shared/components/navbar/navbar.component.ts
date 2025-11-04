@@ -25,6 +25,11 @@ export class Navbar {
     return this.i18n.availableLanguages;
   }
 
+  get isLandingPage(): boolean {
+    const url = this.router.url;
+    return url === '/' || /^\/(sk|de|en|uk)?$/.test(url);
+  }
+
   isActive(lang: string): boolean {
     return this.i18n.currentLanguage === lang;
   }

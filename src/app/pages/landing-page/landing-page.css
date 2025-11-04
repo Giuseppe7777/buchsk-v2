@@ -43,3 +43,143 @@ footer {
   padding: 0.25rem 0.5rem; 
   text-align: center;
 }
+
+/* === HERO SECTION === */
+.hero-section {
+  height: 700px;
+  position: relative;
+  background: url('/img/woman-bookkeeping.jpg') center/cover no-repeat;
+  overflow: hidden;
+  color: #043b8e;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-content {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 38%;
+  z-index: 2;
+  text-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+}
+
+.hero-section h1 {
+  font-size: 3rem;
+  letter-spacing: 0.5px;
+}
+
+.hero-section p {
+  font-size: 1.5rem;
+  font-weight: 300;
+  margin-top: 1rem;
+}
+
+/* === CHOOSE SECTION === */
+.choose-section {
+  background-color: #f9fafb;
+  border-radius: 1rem;
+}
+
+.choose-section h2 {
+  color: #043b8e; 
+}
+
+.choose-card {
+  border: none;
+  transition: all 0.25s ease-in-out;
+  color: #333;
+}
+
+.choose-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 0.8rem 1.6rem rgba(0, 0, 0, 0.08);
+}
+
+/* Паушал — зелений тон */
+.choose-paushal {
+  background: #e8f8f1;
+  border: 1px solid #bfe6d1;
+}
+
+.choose-paushal h4 {
+  color: #29b78d;
+}
+
+/* Не паушал — синьо-сірий тон */
+.choose-nopaushal {
+  background: #ead0e9;
+  border: 1px solid #c8d6e5;
+}
+
+.choose-nopaushal h4 {
+  color: #c52dbb;
+}
+
+/* Список і текст */
+.choose-card p {
+  font-size: 1rem;
+  color: #555;
+}
+
+.choose-card ul {
+  line-height: 1.7;
+  color: #444;
+  padding-left: 1.5rem;
+}
+
+/* Footer */
+footer {
+  margin-top: 50px;
+  color: #6c757d;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .choose-card {
+    margin-bottom: 1.5rem;
+  }
+}
+
+/* === HOW IT WORKS SECTION === */
+.how-section {
+  background-color: #f9fafb;
+}
+
+.how-section h2 {
+  color: #043b8e;
+}
+
+.how-section h4 {
+  color: #29b78d;
+}
+
+.how-section p {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: #555;
+}
+
+.how-section img {
+  border-radius: 10px;
+  transition: transform 0.3s ease;
+}
+
+.how-section img:hover {
+  transform: scale(1.02);
+}
+
+@media (max-width: 768px) {
+  .how-section h2 {
+    font-size: 1.4rem;
+  }
+  .how-section h4 {
+    font-size: 1.1rem;
+  }
+  .how-section p {
+    font-size: 0.95rem;
+  }
+}

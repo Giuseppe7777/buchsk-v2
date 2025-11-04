@@ -1,80 +1,82 @@
-<div class="container mt-5">
-  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
-    <!-- Logo + Badge -->
-    <div class="d-flex align-items-center gap-3">
-      <h4>
-        <a
-          class="text-decoration-none fw-bold text-primary m-0"
-          [routerLink]="['/', currentLanguage]">
-          {{ 'app.brand' | translate }}
-        </a>
-      </h4>
-      <span class="badge rounded-pill bg-success">{{ 'app.badge' | translate }}</span>
-    </div>
-  
-    <!-- Language Switcher + Auth Buttons -->
-    <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mt-md-0">
-      @if (isLoggedIn() && hasRole('ROLE_ADMIN')) {
-        <a
-          class="btn btn-outline-success btn-sm ms-2"
-          [routerLink]="['/', currentLanguage, 'admin']">
-          {{ 'navbar.admin' | translate }}
-        </a>
-      }
-      
-      @if (isLoggedIn()) {
-        <a
-          class="btn btn-outline-primary btn-sm me-5"
-          [routerLink]="['/', currentLanguage, 'dashboard']"
-        >
-          {{ 'navbar.dashboard' | translate }}
-        </a>
-      }
-
-      <div class="btn-group lang-switcher me-2" role="group">
-  
-        <div class="dropdown">
-          <button 
-            class="btn btn-outline-primary btn-sm dropdown-toggle" 
-            type="button" 
-            id="langDropdown" 
-            data-bs-toggle="dropdown" 
-            aria-expanded="false">
-            {{ currentLanguage.toUpperCase() }}
-          </button>
-  
-          <ul class="dropdown-menu dropdown-langs" aria-labelledby="langDropdown">
-            @for (lang of langs; track lang) {
-              <li>
-                <button 
-                  class="dropdown-item" 
-                  [class.active]="isActive(lang)"
-                  (click)="switchLanguage(lang)">
-                  {{ lang.toUpperCase() }}
-                </button>
-              </li>
-            }
-          </ul>
-        </div>
-        
+<nav [class.navbar-hero]="isLandingPage">
+  <div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+      <!-- Logo + Badge -->
+      <div class="d-flex align-items-center gap-3">
+        <h4>
+          <a
+            class="text-decoration-none fw-bold text-primary m-0"
+            [routerLink]="['/', currentLanguage]">
+            {{ 'app.brand' | translate }}
+          </a>
+        </h4>
+        <span class="badge rounded-pill bg-success">{{ 'app.badge' | translate }}</span>
       </div>
-      @if (!isLoggedIn()) {
-        <button 
-          class="btn btn-success btn-sm"
-          [routerLink]="['/', currentLanguage, 'auth', 'register']">
-          {{ 'actions.register' | translate }}
-        </button>
-        <button 
-          class="btn btn-outline-secondary btn-sm"
-          [routerLink]="['/', currentLanguage, 'auth', 'login']">
-          {{ 'actions.login' | translate }}
-        </button>
-      }
-      @if (isLoggedIn()) {
-        <button class="btn btn-outline-danger btn-sm ms-2" (click)="logout()">
-          {{ 'navbar.logout' | translate }}
-        </button>
-      }
+    
+      <!-- Language Switcher + Auth Buttons -->
+      <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mt-md-0">
+        @if (isLoggedIn() && hasRole('ROLE_ADMIN')) {
+          <a
+            class="btn btn-outline-success btn-sm ms-2"
+            [routerLink]="['/', currentLanguage, 'admin']">
+            {{ 'navbar.admin' | translate }}
+          </a>
+        }
+        
+        @if (isLoggedIn()) {
+          <a
+            class="btn btn-outline-primary btn-sm me-5"
+            [routerLink]="['/', currentLanguage, 'dashboard']"
+          >
+            {{ 'navbar.dashboard' | translate }}
+          </a>
+        }
+  
+        <div class="btn-group lang-switcher me-2" role="group">
+    
+          <div class="dropdown">
+            <button 
+              class="btn btn-outline-primary btn-sm dropdown-toggle" 
+              type="button" 
+              id="langDropdown" 
+              data-bs-toggle="dropdown" 
+              aria-expanded="false">
+              {{ currentLanguage.toUpperCase() }}
+            </button>
+    
+            <ul class="dropdown-menu dropdown-langs" aria-labelledby="langDropdown">
+              @for (lang of langs; track lang) {
+                <li>
+                  <button 
+                    class="dropdown-item" 
+                    [class.active]="isActive(lang)"
+                    (click)="switchLanguage(lang)">
+                    {{ lang.toUpperCase() }}
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+          
+        </div>
+        @if (!isLoggedIn()) {
+          <button 
+            class="btn btn-success btn-sm"
+            [routerLink]="['/', currentLanguage, 'auth', 'register']">
+            {{ 'actions.register' | translate }}
+          </button>
+          <button 
+            class="btn btn-outline-secondary btn-sm"
+            [routerLink]="['/', currentLanguage, 'auth', 'login']">
+            {{ 'actions.login' | translate }}
+          </button>
+        }
+        @if (isLoggedIn()) {
+          <button class="btn btn-outline-danger btn-sm ms-2" (click)="logout()">
+            {{ 'navbar.logout' | translate }}
+          </button>
+        }
+      </div>
     </div>
   </div>
-</div>
+</nav>

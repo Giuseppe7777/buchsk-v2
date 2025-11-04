@@ -22,10 +22,11 @@
             id="password"
             name="password"
             [type]="showPassword ? 'text' : 'password'"
+            type="password"
+            autocomplete="off"
             [(ngModel)]="user.password"
             required
             class="form-control"
-            autocomplete="current-password"
           />
           <button type="button"
                   class="btn btn-outline-secondary"

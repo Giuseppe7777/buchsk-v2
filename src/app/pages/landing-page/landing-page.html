@@ -1,40 +1,124 @@
-<div class="container py-5">
+<!-- HERO SECTION (поза контейнером, full width) -->
+<section class="hero-section text-center mb-5">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <h1 class="display-4 fw-bold mb-3" [innerHTML]="'hero.title' | translate"></h1>
+    <p class="lead fs-2">{{ 'hero.subtitle' | translate }}</p>
+  </div>
+</section>
 
-  <!-- TOP: Logo + Badge + Language Switch -->
+<!-- Весь решта контент у контейнері -->
+<div class="container pb-5">
 
-  <!-- HERO SECTION -->
-  <section class="text-center mb-5">
-    <h1 class="display-5 fw-bold">{{ 'hero.title' | translate }}</h1>
-    <p class="lead text-muted">
-      {{ 'hero.subtitle' | translate }}
-    </p>
-  </section>
+  <!-- CHOOSE SECTION -->
+  <section class="choose-section p-4 p-md-5 mb-5 mx-auto text-center">
+    <h2 class="h4 fw-bold mb-5">{{ 'choose.title' | translate }}</h2>
 
-  <!-- ABOUT SECTION -->
-  <section class="service-card shadow-sm bg-white rounded p-4 p-md-5 mb-5 mx-auto text-center">
-    <h2 class="h4 fw-bold mb-4">{{ 'about.title' | translate }}</h2>
-
-    <p class="mb-3">{{ 'about.p1' | translate }}</p>
-    <p class="mb-3">{{ 'about.p2' | translate }}</p>
-    <p class="mb-3">{{ 'about.p3' | translate }}</p>
-    <p class="mb-0">{{ 'about.p4' | translate }}</p>
-  </section>
-
-
-  <!-- FEATURES SECTION -->
-  <section class="text-center mb-5 px-md-5">
-    <h2 class="h4 fw-semibold mb-4">{{ 'features.title' | translate }}</h2>
-    <div class="row justify-content-center g-3">
-      @for (key of ['f1','f2','f3','f4','f5']; track key) {
-        <div class="col-md-4">
-        <div class="feature-box p-3 border rounded shadow-sm h-100">
-          <div class="text-success fs-4 mb-2">✔</div>
-          <p class="m-0">{{ ('features.' + key) | translate }}</p>
+    <div class="row g-4 justify-content-center">
+      <!-- PAUSCHAL -->
+      <div class="col-md-6">
+        <div
+          class="choose-card choose-paushal h-100 p-4 rounded-4 d-flex flex-column justify-content-between"
+          [routerLink]="['/', currentLanguage, 'auth', 'register']"
+          style="cursor: pointer;"
+        >
+          <div>
+            <h4 class="fw-semibold mb-3">{{ 'choose.paushal_title' | translate }}</h4>
+            <p class="text-muted">{{ 'choose.paushal_desc' | translate }}</p>
+            <ul class="text-start small mt-3 ps-4">
+              <li>{{ 'choose.paushal_features.f1' | translate }}</li>
+              <li>{{ 'choose.paushal_features.f2' | translate }}</li>
+              <li>{{ 'choose.paushal_features.f3' | translate }}</li>
+              <li>{{ 'choose.paushal_features.f4' | translate }}</li>
+            </ul>
+          </div>
         </div>
       </div>
-      }      
+
+      <!-- NICHT PAUSCHAL -->
+      <div class="col-md-6">
+        <div
+          class="choose-card choose-nopaushal h-100 p-4 rounded-4 d-flex flex-column justify-content-between"
+          [routerLink]="['/', currentLanguage, 'auth', 'register']"
+          style="cursor: pointer;"
+        >
+          <div>
+            <h4 class="fw-semibold mb-3">{{ 'choose.nopaushal_title' | translate }}</h4>
+            <p class="text-muted">{{ 'choose.nopaushal_desc' | translate }}</p>
+            <ul class="text-start small mt-3 ps-4">
+              <li>{{ 'choose.nopaushal_features.f1' | translate }}</li>
+              <li>{{ 'choose.nopaushal_features.f2' | translate }}</li>
+              <li>{{ 'choose.nopaushal_features.f3' | translate }}</li>
+              <li>{{ 'choose.nopaushal_features.f4' | translate }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
+
+  <!-- HOW IT WORKS SECTION -->
+  <section class="how-section py-5">
+    <div class="container">
+      <h2 class="h4 fw-bold text-center mb-5">{{ 'how.title' | translate }}</h2>
+
+      <!-- STEP 1 -->
+      <div class="row align-items-center mb-5">
+        <div class="col-md-6 order-md-1 mb-3 mb-md-0">
+          <img src="/img/steps/step1.jpg" alt="Step 1" class="img-fluid rounded shadow-sm" />
+        </div>
+        <div class="col-md-6 order-md-2">
+          <h4 class="fw-semibold mb-3">{{ 'how.s1.title' | translate }}</h4>
+          <p class="text-muted">{{ 'how.s1.desc' | translate }}</p>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="row align-items-center mb-5 flex-md-row-reverse">
+        <div class="col-md-6 mb-3 mb-md-0">
+          <img src="/img/steps/step2.jpg" alt="Step 2" class="img-fluid rounded shadow-sm" />
+        </div>
+        <div class="col-md-6">
+          <h4 class="fw-semibold mb-3">{{ 'how.s2.title' | translate }}</h4>
+          <p class="text-muted">{{ 'how.s2.desc' | translate }}</p>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="row align-items-center mb-5">
+        <div class="col-md-6 order-md-1 mb-3 mb-md-0">
+          <img src="/img/steps/step3.jpg" alt="Step 3" class="img-fluid rounded shadow-sm" />
+        </div>
+        <div class="col-md-6 order-md-2">
+          <h4 class="fw-semibold mb-3">{{ 'how.s3.title' | translate }}</h4>
+          <p class="text-muted">{{ 'how.s3.desc' | translate }}</p>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="row align-items-center mb-5 flex-md-row-reverse">
+        <div class="col-md-6 mb-3 mb-md-0">
+          <img src="/img/steps/step4.jpg" alt="Step 4" class="img-fluid rounded shadow-sm" />
+        </div>
+        <div class="col-md-6">
+          <h4 class="fw-semibold mb-3">{{ 'how.s4.title' | translate }}</h4>
+          <p class="text-muted">{{ 'how.s4.desc' | translate }}</p>
+        </div>
+      </div>
+
+      <!-- STEP 5 -->
+      <div class="row align-items-center">
+        <div class="col-md-6 order-md-1 mb-3 mb-md-0">
+          <img src="/img/steps/step5.jpg" alt="Step 5" class="img-fluid rounded shadow-sm" />
+        </div>
+        <div class="col-md-6 order-md-2">
+          <h4 class="fw-semibold mb-3">{{ 'how.s5.title' | translate }}</h4>
+          <p class="text-muted">{{ 'how.s5.desc' | translate }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
 
   <!-- FOOTER -->
   <footer class="text-center text-muted small">
