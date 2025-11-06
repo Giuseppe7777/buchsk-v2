@@ -192,5 +192,19 @@
       "title": "Berichte & Zahlungen mit einem Klick",
       "desc": "Klicke auf „Senden“ und dein Bericht geht direkt ans Finanzamt. Klicke auf „Zahlen“ und deine Steuern werden rechtzeitig bezahlt."
     }
+  },
+  "company": {
+    "ico": "Firmenbuchnummer (IČO)",
+    "dic": "Steuernummer (DIČ)",
+    "nazov_uj": "Name der Einheit",
+    "pravna_forma": "Rechtsform",
+    "sk_nace": "SK NACE-Code",
+    "druh_vlastnictva": "Eigentumsart",
+    "kraj": "Region",
+    "okres": "Bezirk",
+    "sidlo": "Gemeinde",
+    "zdroj_dat": "Datenquelle",
+    "datum_zalozenia": "Gründungsdatum",
+    "datum_poslednej_upravy": "Letztes Aktualisierungsdatum"
   }
 }

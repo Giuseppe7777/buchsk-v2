@@ -33,7 +33,12 @@ export const DASHBOARD_ROUTES: Routes = [
     children: [
       { path: '', component: DashboardWelcomeComponent }, // /dashboard → welcome
       { path: 'overview', component: OverviewComponent },
-      { path: 'profile', component: ProfileComponent },
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('../../features/dashboard-profile/dashboard-profile.component')
+            .then(m => m.DashboardProfileComponent)
+      },
       { path: 'documents', component: DocumentsComponent },
       { path: 'finances', component: FinancesComponent },
       { path: 'invoices', component: InvoicesComponent },

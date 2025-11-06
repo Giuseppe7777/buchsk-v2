@@ -124,6 +124,75 @@ tsconfig.spec.json
 <files>
 This section contains the contents of the repository's files.
 
+<file path=".editorconfig">
+# Editor configuration, see https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.ts]
+quote_type = single
+ij_typescript_use_double_quotes = false
+
+[*.md]
+max_line_length = off
+trim_trailing_whitespace = false
+</file>
+
+<file path=".gitignore">
+# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+
+# Compiled output
+/dist
+/tmp
+/out-tsc
+/bazel-out
+
+# Node
+/node_modules
+npm-debug.log
+yarn-error.log
+
+# IDEs and editors
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/*
+
+# Miscellaneous
+/.angular/cache
+.sass-cache/
+/connect.lock
+/coverage
+/libpeerconnection.log
+testem.log
+/typings
+
+# System files
+.DS_Store
+Thumbs.db
+</file>
+
+<file path=".nvmrc">
+22.19.0
+</file>
+
 <file path="actual_2025-11-03.json">
 {"exportDate":"2025-11-03","results":[
 {"id":18839839,"identifiers":[{"value":"57298602","validFrom":"2025-11-01"}],"fullNames":[{"value":"Ing. Michal Matištík","validFrom":"2025-11-01"}],"addresses":[{"validFrom":"2025-11-01","street":"Andreja Bažíka","regNumber":444,"buildingNumber":"59","postalCodes":["02732"],"municipality":{"codelistCode":"CL000025","code":"SK031A510238","value":"Zuberec"},"country":{"codelistCode":"CL000086","code":"703","value":"Slovenská republika"},"buildingIndex":"6511003004"}],"legalForms":[{"value":{"codelistCode":"CL000056","code":"101","value":"Podnikateľ-fyzická osoba-nezapísaný v obchodnom registri"},"validFrom":"2025-11-01"}],"establishment":"2025-11-01","activities":[{"economicActivityDescription":"Počítačové služby a služby súvisiace s počítačovým spracovaním údajov","validFrom":"2025-11-01"}],"statutoryBodies":[{"stakeholderType":{"codelistCode":"CL010113","code":"19","value":"Podnikateľ"},"validFrom":"2025-11-01","address":{"street":"Andreja Bažíka","regNumber":444,"buildingNumber":"59","postalCodes":["02732"],"municipality":{"codelistCode":"CL000025","code":"SK031A510238","value":"Zuberec"},"country":{"codelistCode":"CL000086","code":"703","value":"Slovenská republika"}},"personName":{"givenNames":["Michal"],"familyNames":["Matištík"],"givenFamilyNames":["Matištík"],"prefixes":[{"codelistCode":"CL000062","code":"01","value":"Ing."}]}}],"sourceRegister":{"value":{"codelistCode":"CL010112","code":"2","value":"Živnostenský register"},"registrationOffices":[{"value":"Okresný úrad Námestovo","validFrom":"2025-11-01"}],"registrationNumbers":[{"value":"560-34385","validFrom":"2025-11-01"}]},"statisticalCodes":{"statCodesActualization":"2025-11-02","mainActivity":{"codelistCode":"CL005205","code":"63110","value":"Spracovanie dát, poskytovanie serverového priestoru na internete a súvisiace služby"},"esa2010":{"codelistCode":"CL010010","code":"14200","value":"Samostatne zárobkovo činné osoby"}},"containsInconsistency":false}
@@ -581,95 +650,6 @@ This section contains the contents of the repository's files.
 ]}
 </file>
 
-<file path="src/app/core/services/company-test.service.ts">
-import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
-
-@Injectable({ providedIn: 'root' })
-export class CompanyTestService {
-  private http = inject(HttpClient);
-  private apiUrl = 'https://127.0.0.1:8000/api/v1/auth/test-ico';
-
-  getCompanyData(ico: string, token: string): Observable<any> {
-    const headers = new HttpHeaders({
-      'Authorization': `Bearer ${token}`,
-    });
-
-    return this.http.get(`${this.apiUrl}/${ico}`, { headers });
-  }
-}
-</file>
-
-<file path=".editorconfig">
-# Editor configuration, see https://editorconfig.org
-root = true
-
-[*]
-charset = utf-8
-indent_style = space
-indent_size = 2
-insert_final_newline = true
-trim_trailing_whitespace = true
-
-[*.ts]
-quote_type = single
-ij_typescript_use_double_quotes = false
-
-[*.md]
-max_line_length = off
-trim_trailing_whitespace = false
-</file>
-
-<file path=".gitignore">
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
-
-# Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
-
-# Node
-/node_modules
-npm-debug.log
-yarn-error.log
-
-# IDEs and editors
-.idea/
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
-
-# Visual Studio Code
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-.history/*
-
-# Miscellaneous
-/.angular/cache
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-
-# System files
-.DS_Store
-Thumbs.db
-</file>
-
-<file path=".nvmrc">
-22.19.0
-</file>
-
 <file path="README.md">
 # Frontend
 
@@ -810,6 +790,26 @@ export class ApiService {
   // DELETE
   delete<T>(path: string): Observable<T> {
     return this.http.delete<T>(this.url(path));
+  }
+}
+</file>
+
+<file path="src/app/core/services/company-test.service.ts">
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+@Injectable({ providedIn: 'root' })
+export class CompanyTestService {
+  private http = inject(HttpClient);
+  private apiUrl = 'https://127.0.0.1:8000/api/v1/auth/test-ico';
+
+  getCompanyData(ico: string, token: string): Observable<any> {
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`,
+    });
+
+    return this.http.get(`${this.apiUrl}/${ico}`, { headers });
   }
 }
 </file>
@@ -1141,43 +1141,6 @@ import { Component } from '@angular/core';
 })
 export class Footer {
 
-}
-</file>
-
-<file path="src/app/shared/components/navbar/navbar.component.css">
-.navbar-hero {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 10;
-  color: #fff;
-}
-
-.navbar-hero .btn {
-  border: none;
-  color: #fff;
-  font-weight: 500;
-}
-
-.navbar-hero .btn-outline-primary   { background-color: #0d6efd; color: #fff; border-color: #0d6efd; }
-.navbar-hero .btn-outline-success   { background-color: #198754; color: #fff; border-color: #198754; }
-.navbar-hero .btn-outline-secondary { background-color: #e157c6; color: #fff; border-color: #e157c6; }
-.navbar-hero .btn-outline-danger    { background-color: #dc3545; color: #fff; border-color: #dc3545; }
-
-.navbar-hero .dropdown-toggle {
-  background-color: #0d6efd;
-  color: #fff;
-  border: none;
-}
-
-.navbar-hero .dropdown-menu {
-  min-width: 60px;
-  text-align: center;
-}
-
-.navbar-hero .btn:hover {
-  opacity: 0.9;
 }
 </file>
 
@@ -1733,6 +1696,188 @@ export class ProfileComponent implements OnInit {
 }
 </file>
 
+<file path="src/app/shared/components/navbar/navbar.component.css">
+.navbar-hero {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 10;
+  color: #fff;
+}
+
+.navbar-hero .btn {
+  border: none;
+  color: #fff;
+  font-weight: 500;
+}
+
+.navbar-hero .btn-outline-primary   { background-color: #0d6efd; color: #fff; border-color: #0d6efd; }
+.navbar-hero .btn-outline-success   { background-color: #198754; color: #fff; border-color: #198754; }
+.navbar-hero .btn-outline-secondary { background-color: #e157c6; color: #fff; border-color: #e157c6; }
+.navbar-hero .btn-outline-danger    { background-color: #dc3545; color: #fff; border-color: #dc3545; }
+
+.navbar-hero .dropdown-toggle {
+  background-color: #0d6efd;
+  color: #fff;
+  border: none;
+}
+
+.navbar-hero .dropdown-menu {
+  min-width: 60px;
+  text-align: center;
+}
+
+.navbar-hero .btn:hover {
+  opacity: 0.9;
+}
+</file>
+
+<file path="src/app/pages/auth/auth.routes.ts">
+import { Routes } from '@angular/router';
+import { RegisterComponent } from './register/register.component';
+import { LoginComponent } from './login/login.component';
+import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
+import { ResetPasswordComponent } from './reset-password/reset-password.component';
+
+export const AUTH_ROUTES: Routes = [
+  { path: 'register', component: RegisterComponent },
+  { path: 'login', component: LoginComponent },
+  { path: 'forgot-password', component: ForgotPasswordComponent },
+  { path: 'reset-password', component: ResetPasswordComponent }
+];
+</file>
+
+<file path="src/app/pages/auth/forgot-password/forgot-password.component.ts">
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { AuthService } from '../../../core/services/auth.service';
+import { TranslationService } from '../../../core/services/translation.service';
+
+@Component({
+  selector: 'app-forgot-password',
+  standalone: true,
+  imports: [FormsModule, TranslatePipe],
+  templateUrl: './forgot-password.component.html',
+  styleUrls: ['./forgot-password.component.css']
+})
+export class ForgotPasswordComponent {
+  private auth = inject(AuthService);
+  private router = inject(Router);
+  private translate = inject(TranslateService);
+  public i18n = inject(TranslationService);
+
+  phone: string = '';
+  toastMessage: string | null = null;
+
+  onSubmit() {
+    this.auth.forgotPassword(this.phone).subscribe({
+      next: () => {
+        this.toastMessage = this.translate.instant('forgotPassword.success');
+        // після успіху ведемо на reset-password
+        setTimeout(() => {
+          this.router.navigate([`/${this.i18n.currentLanguage}/auth/reset-password`], {
+            queryParams: { phone: this.phone }
+          });
+        }, 4000);
+      },
+      error: (err) => {
+        console.error('Forgot password error', err);
+        this.toastMessage = this.translate.instant('forgotPassword.error');
+      }
+    });
+  }
+}
+</file>
+
+<file path="src/app/pages/auth/reset-password/reset-password.component.ts">
+import { Component, OnInit, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
+import { TranslationService } from '../../../core/services/translation.service';
+import { validateOtpStr, validatePasswordStr } from '../../../shared/validators';
+
+@Component({
+  selector: 'app-reset-password',
+  standalone: true,
+  imports: [FormsModule, TranslatePipe],
+  templateUrl: './reset-password.component.html',
+  styleUrls: ['./reset-password.component.css']
+})
+export class ResetPasswordComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private translate = inject(TranslateService);
+  private auth = inject(AuthService);
+  public i18n = inject(TranslationService);
+
+  phone = '';
+  otp = '';
+  newPassword = '';
+  confirmPassword = '';
+
+  showNew = false;
+  showConfirm = false;
+
+  errorMap: { [key: string]: string } = {};
+  toastMessage: string | null = null;
+
+  toggleShowNew() { this.showNew = !this.showNew };
+  toggleShowConfirm() { this.showConfirm = !this.showConfirm }
+
+  ngOnInit(): void {
+    this.route.queryParamMap.subscribe(params => {
+      this.phone = params.get('phone') ?? '';
+    });
+  }
+
+  onSubmit() {
+    this.errorMap = {};
+
+    // ✅ OTP
+    if (!validateOtpStr(this.otp)) {
+      this.errorMap['otp'] = this.translate.instant('errors.invalid.otp');
+      return;
+    }
+
+    // ✅ Password complexity
+    if (!validatePasswordStr(this.newPassword)) {
+      this.errorMap['newPassword'] = this.translate.instant('errors.password.weak');
+      return;
+    }
+
+    // ✅ Confirm password match
+    if (this.newPassword !== this.confirmPassword) {
+      this.errorMap['confirmPassword'] = this.translate.instant('errors.password.mismatch');
+      return;
+    }
+
+    // Надсилаємо на бекенд
+    this.auth.resetPassword({
+      phone: this.phone, // з query params
+      otp: this.otp,
+      newPassword: this.newPassword
+    }).subscribe({
+      next: () => {
+        this.toastMessage = this.translate.instant('resetPassword.success');
+        setTimeout(() => {
+          this.router.navigate([`/${this.i18n.currentLanguage}/auth/login`]);
+        }, 4000);
+      },
+      error: (err) => {
+        console.error('Reset password error', err);
+        this.errorMap = err?.error?.errors ?? {};
+        this.toastMessage = this.translate.instant('resetPassword.error');
+      }
+    });
+  }
+}
+</file>
+
 <file path="src/app/pages/landing-page/landing-page.css">
 body {
   background: #f8f9fa;
@@ -1921,160 +2066,6 @@ footer {
 }
 </file>
 
-<file path="src/app/app.html">
-<app-navbar></app-navbar>
-<router-outlet></router-outlet>
-
-<div class="container text-center my-5">
-  <button class="btn btn-primary" (click)="testIco()">Test IČO Lookup</button>
-</div>
-</file>
-
-<file path="src/app/pages/auth/auth.routes.ts">
-import { Routes } from '@angular/router';
-import { RegisterComponent } from './register/register.component';
-import { LoginComponent } from './login/login.component';
-import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
-import { ResetPasswordComponent } from './reset-password/reset-password.component';
-
-export const AUTH_ROUTES: Routes = [
-  { path: 'register', component: RegisterComponent },
-  { path: 'login', component: LoginComponent },
-  { path: 'forgot-password', component: ForgotPasswordComponent },
-  { path: 'reset-password', component: ResetPasswordComponent }
-];
-</file>
-
-<file path="src/app/pages/auth/forgot-password/forgot-password.component.ts">
-import { Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { AuthService } from '../../../core/services/auth.service';
-import { TranslationService } from '../../../core/services/translation.service';
-
-@Component({
-  selector: 'app-forgot-password',
-  standalone: true,
-  imports: [FormsModule, TranslatePipe],
-  templateUrl: './forgot-password.component.html',
-  styleUrls: ['./forgot-password.component.css']
-})
-export class ForgotPasswordComponent {
-  private auth = inject(AuthService);
-  private router = inject(Router);
-  private translate = inject(TranslateService);
-  public i18n = inject(TranslationService);
-
-  phone: string = '';
-  toastMessage: string | null = null;
-
-  onSubmit() {
-    this.auth.forgotPassword(this.phone).subscribe({
-      next: () => {
-        this.toastMessage = this.translate.instant('forgotPassword.success');
-        // після успіху ведемо на reset-password
-        setTimeout(() => {
-          this.router.navigate([`/${this.i18n.currentLanguage}/auth/reset-password`], {
-            queryParams: { phone: this.phone }
-          });
-        }, 4000);
-      },
-      error: (err) => {
-        console.error('Forgot password error', err);
-        this.toastMessage = this.translate.instant('forgotPassword.error');
-      }
-    });
-  }
-}
-</file>
-
-<file path="src/app/pages/auth/reset-password/reset-password.component.ts">
-import { Component, OnInit, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { AuthService } from '../../../core/services/auth.service';
-import { TranslationService } from '../../../core/services/translation.service';
-import { validateOtpStr, validatePasswordStr } from '../../../shared/validators';
-
-@Component({
-  selector: 'app-reset-password',
-  standalone: true,
-  imports: [FormsModule, TranslatePipe],
-  templateUrl: './reset-password.component.html',
-  styleUrls: ['./reset-password.component.css']
-})
-export class ResetPasswordComponent implements OnInit {
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
-  private translate = inject(TranslateService);
-  private auth = inject(AuthService);
-  public i18n = inject(TranslationService);
-
-  phone = '';
-  otp = '';
-  newPassword = '';
-  confirmPassword = '';
-
-  showNew = false;
-  showConfirm = false;
-
-  errorMap: { [key: string]: string } = {};
-  toastMessage: string | null = null;
-
-  toggleShowNew() { this.showNew = !this.showNew };
-  toggleShowConfirm() { this.showConfirm = !this.showConfirm }
-
-  ngOnInit(): void {
-    this.route.queryParamMap.subscribe(params => {
-      this.phone = params.get('phone') ?? '';
-    });
-  }
-
-  onSubmit() {
-    this.errorMap = {};
-
-    // ✅ OTP
-    if (!validateOtpStr(this.otp)) {
-      this.errorMap['otp'] = this.translate.instant('errors.invalid.otp');
-      return;
-    }
-
-    // ✅ Password complexity
-    if (!validatePasswordStr(this.newPassword)) {
-      this.errorMap['newPassword'] = this.translate.instant('errors.password.weak');
-      return;
-    }
-
-    // ✅ Confirm password match
-    if (this.newPassword !== this.confirmPassword) {
-      this.errorMap['confirmPassword'] = this.translate.instant('errors.password.mismatch');
-      return;
-    }
-
-    // Надсилаємо на бекенд
-    this.auth.resetPassword({
-      phone: this.phone, // з query params
-      otp: this.otp,
-      newPassword: this.newPassword
-    }).subscribe({
-      next: () => {
-        this.toastMessage = this.translate.instant('resetPassword.success');
-        setTimeout(() => {
-          this.router.navigate([`/${this.i18n.currentLanguage}/auth/login`]);
-        }, 4000);
-      },
-      error: (err) => {
-        console.error('Reset password error', err);
-        this.errorMap = err?.error?.errors ?? {};
-        this.toastMessage = this.translate.instant('resetPassword.error');
-      }
-    });
-  }
-}
-</file>
-
 <file path="src/app/pages/landing-page/landing-page.ts">
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -2109,6 +2100,105 @@ export class LandingPage {
   }
 
 }
+</file>
+
+<file path="package.json">
+{
+  "name": "frontend",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "singleQuote": true,
+    "overrides": [
+      {
+        "files": "*.html",
+        "options": {
+          "parser": "angular"
+        }
+      }
+    ]
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/common": "^20.2.0",
+    "@angular/compiler": "^20.2.0",
+    "@angular/core": "^20.2.0",
+    "@angular/forms": "^20.2.0",
+    "@angular/platform-browser": "^20.2.0",
+    "@angular/router": "^20.2.0",
+    "@ngx-translate/core": "^17.0.0",
+    "@ngx-translate/http-loader": "^17.0.0",
+    "bootstrap": "^5.3.8",
+    "bootstrap-icons": "^1.13.1",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "zone.js": "~0.15.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^20.2.1",
+    "@angular/cli": "^20.2.1",
+    "@angular/compiler-cli": "^20.2.0",
+    "@types/jasmine": "~5.1.0",
+    "jasmine-core": "~5.9.0",
+    "karma": "~6.4.0",
+    "karma-chrome-launcher": "~3.2.0",
+    "karma-coverage": "~2.2.0",
+    "karma-jasmine": "~5.1.0",
+    "karma-jasmine-html-reporter": "~2.1.0",
+    "typescript": "~5.9.2"
+  }
+}
+</file>
+
+<file path="src/app/app.config.ts">
+import { ApplicationConfig, 
+        provideBrowserGlobalErrorListeners, 
+        provideZoneChangeDetection,
+        provideAppInitializer,
+        inject } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+import { ConfigService } from './core/services/config.service';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideTranslateService, provideTranslateLoader } from '@ngx-translate/core';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
+import { jwtInterceptor } from './core/interceptors/jwt.interceptor';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideZoneChangeDetection({ eventCoalescing: true }),
+    provideRouter(routes),
+    provideHttpClient(withInterceptors([jwtInterceptor])),
+
+    provideAppInitializer(() => inject(ConfigService).loadConfig()),
+
+    provideTranslateService({
+      loader: provideTranslateHttpLoader({
+        prefix: '/i18n/',
+        suffix: '.json'
+      }),
+      fallbackLang: 'en',
+      lang: 'sk'
+    })
+  ]
+};
+</file>
+
+<file path="src/app/app.html">
+<app-navbar></app-navbar>
+<router-outlet></router-outlet>
+
+<!-- <div class="container text-center my-5">
+  <button class="btn btn-primary" (click)="testIco()">Test IČO Lookup</button>
+</div> -->
 </file>
 
 <file path="src/app/shared/components/navbar/navbar.component.html">
@@ -2277,126 +2367,115 @@ export class Navbar {
 }
 </file>
 
-<file path="package.json">
+<file path="angular.json">
 {
-  "name": "frontend",
-  "version": "0.0.0",
-  "scripts": {
-    "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test"
-  },
-  "prettier": {
-    "printWidth": 100,
-    "singleQuote": true,
-    "overrides": [
-      {
-        "files": "*.html",
-        "options": {
-          "parser": "angular"
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "newProjectRoot": "projects",
+  "projects": {
+    "frontend": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "polyfills": [
+              "zone.js"
+            ],
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "node_modules/bootstrap-icons/font/bootstrap-icons.css",
+              "src/styles.css"
+            ],
+            "scripts": [
+              "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
+          "configurations": {
+            "production": { "buildTarget": "frontend:build:production" },
+            "development": { "buildTarget": "frontend:build:development" }
+          },
+          "defaultConfiguration": "development"
+        },
+        "extract-i18n": {
+          "builder": "@angular/build:extract-i18n"
+        },
+        "test": {
+          "builder": "@angular/build:karma",
+          "options": {
+            "polyfills": [
+              "zone.js",
+              "zone.js/testing"
+            ],
+            "tsConfig": "tsconfig.spec.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "src/styles.css"
+            ]
+          }
         }
       }
-    ]
-  },
-  "private": true,
-  "dependencies": {
-    "@angular/common": "^20.2.0",
-    "@angular/compiler": "^20.2.0",
-    "@angular/core": "^20.2.0",
-    "@angular/forms": "^20.2.0",
-    "@angular/platform-browser": "^20.2.0",
-    "@angular/router": "^20.2.0",
-    "@ngx-translate/core": "^17.0.0",
-    "@ngx-translate/http-loader": "^17.0.0",
-    "bootstrap": "^5.3.8",
-    "bootstrap-icons": "^1.13.1",
-    "rxjs": "~7.8.0",
-    "tslib": "^2.3.0",
-    "zone.js": "~0.15.0"
-  },
-  "devDependencies": {
-    "@angular/build": "^20.2.1",
-    "@angular/cli": "^20.2.1",
-    "@angular/compiler-cli": "^20.2.0",
-    "@types/jasmine": "~5.1.0",
-    "jasmine-core": "~5.9.0",
-    "karma": "~6.4.0",
-    "karma-chrome-launcher": "~3.2.0",
-    "karma-coverage": "~2.2.0",
-    "karma-jasmine": "~5.1.0",
-    "karma-jasmine-html-reporter": "~2.1.0",
-    "typescript": "~5.9.2"
+    }
   }
 }
 </file>
 
-<file path="src/app/app.config.ts">
-import { ApplicationConfig, 
-        provideBrowserGlobalErrorListeners, 
-        provideZoneChangeDetection,
-        provideAppInitializer,
-        inject } from '@angular/core';
-import { provideRouter } from '@angular/router';
-import { routes } from './app.routes';
-import { ConfigService } from './core/services/config.service';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { provideTranslateService, provideTranslateLoader } from '@ngx-translate/core';
-import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
-import { jwtInterceptor } from './core/interceptors/jwt.interceptor';
-
-export const appConfig: ApplicationConfig = {
-  providers: [
-    provideBrowserGlobalErrorListeners(),
-    provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes),
-    provideHttpClient(withInterceptors([jwtInterceptor])),
-
-    provideAppInitializer(() => inject(ConfigService).loadConfig()),
-
-    provideTranslateService({
-      loader: provideTranslateHttpLoader({
-        prefix: '/i18n/',
-        suffix: '.json'
-      }),
-      fallbackLang: 'en',
-      lang: 'sk'
-    })
-  ]
-};
-</file>
-
 <file path="src/app/app.ts">
-// import { Component, inject, signal } from '@angular/core';
-// import { RouterOutlet } from '@angular/router';
-// import { LanguageRouteService } from './core/services/language-route.service';
-// import { StartupRedirectService } from './core/services/startup-redirect.service';
-// import { Navbar } from './shared/components/navbar/navbar.component';
-
-// @Component({
-//   selector: 'app-root',
-//   imports: [RouterOutlet, Navbar],
-//   templateUrl: './app.html',
-//   styleUrl: './app.css'
-// })
-// export class App {
-//   protected readonly title = signal('frontend');
-
-//   private _langRoute = inject(LanguageRouteService);
-//   private _startupRedirect = inject(StartupRedirectService);
-// }
-
 import { Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { LanguageRouteService } from './core/services/language-route.service';
 import { StartupRedirectService } from './core/services/startup-redirect.service';
 import { Navbar } from './shared/components/navbar/navbar.component';
-import { CompanyTestService } from './core/services/company-test.service';
 
 @Component({
   selector: 'app-root',
-  standalone: true,
   imports: [RouterOutlet, Navbar],
   templateUrl: './app.html',
   styleUrl: './app.css'
@@ -2406,15 +2485,84 @@ export class App {
 
   private _langRoute = inject(LanguageRouteService);
   private _startupRedirect = inject(StartupRedirectService);
-  private companyTest = inject(CompanyTestService);
+}
 
-  testIco() {
-    const token = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJpYXQiOjE3NjIyNzMwOTIsImV4cCI6MTc2MjI3NjY5Miwicm9sZXMiOlsiUk9MRV9BRE1JTiIsIlJPTEVfVVNFUiJdLCJ1c2VybmFtZSI6Iis0MzY2MDk3MjAzNzIifQ.UYsVnFi0lh-QGpoiDk3nWeLfUgtqJMVvHt-2H-1GgpS18A_fUyFWGQMd6Yx8lU6oZ-e8B-U0QbWF6MdiX7QEvjKQXjgi0r9dIHxSBwtaxf0mEC1uKFYPBhoSte7kzKiTj1CIMwkxMsPP2ZxQNkONZ1C8ynlNUcDhPbolV5NMEwJkO03OU6Fpp4CRRsC2Ofk_2F9zaFr71wJGr_2MByNidwp9xj3_CpfY40jVhguZCA0h3SPmEBzZ268jK7nn0tsb_WM7hs7ZE0SgfF2M--mv8f3Dsl8JNJJnSMxUrzn9Ar6zgLZ4zwhLlV4VWxSBnLtf1NZWA9bsBoDhHYuUPLSOdg';
-    const ico = '55685366';
+// import { Component, inject, signal } from '@angular/core';
+// import { RouterOutlet } from '@angular/router';
+// import { LanguageRouteService } from './core/services/language-route.service';
+// import { StartupRedirectService } from './core/services/startup-redirect.service';
+// import { Navbar } from './shared/components/navbar/navbar.component';
+// import { CompanyTestService } from './core/services/company-test.service';
 
-    this.companyTest.getCompanyData(ico, token).subscribe({
-      next: data => console.log('✅ API Response:', data),
-      error: err => console.error('❌ API Error:', err)
+// @Component({
+//   selector: 'app-root',
+//   standalone: true,
+//   imports: [RouterOutlet, Navbar],
+//   templateUrl: './app.html',
+//   styleUrl: './app.css'
+// })
+// export class App {
+//   protected readonly title = signal('frontend');
+
+//   private _langRoute = inject(LanguageRouteService);
+//   private _startupRedirect = inject(StartupRedirectService);
+//   private companyTest = inject(CompanyTestService);
+
+//   testIco() {
+//     const token = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJpYXQiOjE3NjIyNzMwOTIsImV4cCI6MTc2MjI3NjY5Miwicm9sZXMiOlsiUk9MRV9BRE1JTiIsIlJPTEVfVVNFUiJdLCJ1c2VybmFtZSI6Iis0MzY2MDk3MjAzNzIifQ.UYsVnFi0lh-QGpoiDk3nWeLfUgtqJMVvHt-2H-1GgpS18A_fUyFWGQMd6Yx8lU6oZ-e8B-U0QbWF6MdiX7QEvjKQXjgi0r9dIHxSBwtaxf0mEC1uKFYPBhoSte7kzKiTj1CIMwkxMsPP2ZxQNkONZ1C8ynlNUcDhPbolV5NMEwJkO03OU6Fpp4CRRsC2Ofk_2F9zaFr71wJGr_2MByNidwp9xj3_CpfY40jVhguZCA0h3SPmEBzZ268jK7nn0tsb_WM7hs7ZE0SgfF2M--mv8f3Dsl8JNJJnSMxUrzn9Ar6zgLZ4zwhLlV4VWxSBnLtf1NZWA9bsBoDhHYuUPLSOdg';
+//     const ico = '55685366';
+
+//     this.companyTest.getCompanyData(ico, token).subscribe({
+//       next: data => console.log('✅ API Response:', data),
+//       error: err => console.error('❌ API Error:', err)
+//     });
+//   }
+// }
+</file>
+
+<file path="src/app/pages/auth/login/login.component.ts">
+import { Component, OnInit, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
+import { TranslationService } from '../../../core/services/translation.service';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+
+@Component({
+  selector: 'app-login',
+  standalone: true,
+  imports: [FormsModule, TranslatePipe, RouterLink],
+  templateUrl: './login.component.html',
+  styleUrls: ['./login.component.css']
+})
+export class LoginComponent implements OnInit {
+  public i18n = inject(TranslationService);
+  private translate = inject(TranslateService);
+
+  user = {
+    phone: '',
+    password: ''
+  };
+
+  showPassword =false;
+  toggleShowPassword() { this.showPassword = !this.showPassword; }
+
+  constructor(private auth: AuthService, private router: Router) {}
+
+  ngOnInit(): void {
+    if (this.auth.isLoggedIn()) {
+      this.router.navigate([`/${this.i18n.currentLanguage}/dashboard`]);
+    }
+  }
+
+  onSubmit() {
+    this.auth.login(this.user).subscribe({
+      next: () => {
+        this.router.navigate([`${this.i18n.currentLanguage}/dashboard`]);
+      },
+      error: () => {
+        alert(this.translate.instant('login.error'));
+      }
     });
   }
 }
@@ -2551,106 +2699,6 @@ export class App {
 </div>
 </file>
 
-<file path="angular.json">
-{
-  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
-  "version": 1,
-  "newProjectRoot": "projects",
-  "projects": {
-    "frontend": {
-      "projectType": "application",
-      "schematics": {},
-      "root": "",
-      "sourceRoot": "src",
-      "prefix": "app",
-      "architect": {
-        "build": {
-          "builder": "@angular/build:application",
-          "options": {
-            "browser": "src/main.ts",
-            "polyfills": [
-              "zone.js"
-            ],
-            "tsConfig": "tsconfig.app.json",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              }
-            ],
-            "styles": [
-              "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "node_modules/bootstrap-icons/font/bootstrap-icons.css",
-              "src/styles.css"
-            ],
-            "scripts": [
-              "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
-            ]
-          },
-          "configurations": {
-            "production": {
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
-                }
-              ],
-              "outputHashing": "all"
-            },
-            "development": {
-              "optimization": false,
-              "extractLicenses": false,
-              "sourceMap": true
-            }
-          },
-          "defaultConfiguration": "production"
-        },
-        "serve": {
-          "builder": "@angular/build:dev-server",
-          "options": {
-            "proxyConfig": "proxy.conf.json"
-          },
-          "configurations": {
-            "production": { "buildTarget": "frontend:build:production" },
-            "development": { "buildTarget": "frontend:build:development" }
-          },
-          "defaultConfiguration": "development"
-        },
-        "extract-i18n": {
-          "builder": "@angular/build:extract-i18n"
-        },
-        "test": {
-          "builder": "@angular/build:karma",
-          "options": {
-            "polyfills": [
-              "zone.js",
-              "zone.js/testing"
-            ],
-            "tsConfig": "tsconfig.spec.json",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              }
-            ],
-            "styles": [
-              "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "src/styles.css"
-            ]
-          }
-        }
-      }
-    }
-  }
-}
-</file>
-
 <file path="src/app/core/services/auth.service.ts">
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -2677,8 +2725,8 @@ export class AuthService {
   }
 
   // Verify OTP
-  verifyOtp(data: { phone: string; code: string }): Observable<any> {
-    return this.api.post(`${this.base}/verify-otp`, data);
+  verifyOtp(phone: string, code: string, ico: string): Observable<any> {
+    return this.api.post(`${this.base}/verify-otp`, { phone, code, ico });
   }
 
   // Login
@@ -2789,54 +2837,6 @@ export class AuthService {
 </div>
 </file>
 
-<file path="src/app/pages/auth/login/login.component.ts">
-import { Component, OnInit, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../../core/services/auth.service';
-import { TranslationService } from '../../../core/services/translation.service';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-
-@Component({
-  selector: 'app-login',
-  standalone: true,
-  imports: [FormsModule, TranslatePipe, RouterLink],
-  templateUrl: './login.component.html',
-  styleUrls: ['./login.component.css']
-})
-export class LoginComponent implements OnInit {
-  public i18n = inject(TranslationService);
-  private translate = inject(TranslateService);
-
-  user = {
-    phone: '',
-    password: ''
-  };
-
-  showPassword =false;
-  toggleShowPassword() { this.showPassword = !this.showPassword; }
-
-  constructor(private auth: AuthService, private router: Router) {}
-
-  ngOnInit(): void {
-    if (this.auth.isLoggedIn()) {
-      this.router.navigate([`/${this.i18n.currentLanguage}/dashboard`]);
-    }
-  }
-
-  onSubmit() {
-    this.auth.login(this.user).subscribe({
-      next: () => {
-        this.router.navigate([`${this.i18n.currentLanguage}/dashboard`]);
-      },
-      error: () => {
-        alert(this.translate.instant('login.error'));
-      }
-    });
-  }
-}
-</file>
-
 <file path="src/app/pages/auth/register/register.component.ts">
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -2928,7 +2928,7 @@ export class RegisterComponent {
 
 
   onVerifyOtp() {
-    this.auth.verifyOtp({ phone: this.user.phone, code: this.enteredCode }).subscribe({
+    this.auth.verifyOtp(this.user.phone, this.enteredCode, this.user.ico).subscribe({
       next: () => {
         this.showToastMessage(this.translate.instant('register.success'));
         setTimeout(() => this.router.navigate([`${this.i18n.currentLanguage}/auth/login`]), 1500);

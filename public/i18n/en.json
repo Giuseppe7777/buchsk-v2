@@ -192,5 +192,19 @@
       "title": "Reports & payments with one click",
       "desc": "Click 'Send' to submit your report directly to the tax office. Click 'Pay' to make sure your taxes are paid on time – 100% compliant, 0% stress."
     }
+  },
+  "company": {
+    "ico": "Company ID (IČO)",
+    "dic": "Tax ID (DIČ)",
+    "nazov_uj": "Entity name",
+    "pravna_forma": "Legal form",
+    "sk_nace": "SK NACE code",
+    "druh_vlastnictva": "Ownership type",
+    "kraj": "Region",
+    "okres": "District",
+    "sidlo": "Municipality",
+    "zdroj_dat": "Data source",
+    "datum_zalozenia": "Founding date",
+    "datum_poslednej_upravy": "Last update date"
   }
 }

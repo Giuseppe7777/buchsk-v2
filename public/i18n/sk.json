@@ -192,5 +192,19 @@
       "title": "Prehľady a platby jedným klikom",
       "desc": "Kliknite na „Odoslať“ a váš výkaz pôjde priamo na daňový úrad. Kliknite na „Zaplatiť“ a vaše dane budú uhradené včas – 100 % v súlade, 0 % stresu."
     }
+  },
+  "company": {
+    "ico": "IČO",
+    "dic": "DIČ",
+    "nazov_uj": "Názov účtovnej jednotky",
+    "pravna_forma": "Právna forma",
+    "sk_nace": "Kód SK NACE",
+    "druh_vlastnictva": "Druh vlastníctva",
+    "kraj": "Kraj",
+    "okres": "Okres",
+    "sidlo": "Sídlo",
+    "zdroj_dat": "Zdroj dát",
+    "datum_zalozenia": "Dátum založenia",
+    "datum_poslednej_upravy": "Dátum poslednej úpravy"
   }
 }
